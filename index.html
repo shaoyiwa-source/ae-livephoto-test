@@ -11,61 +11,92 @@
   body{margin:0;background:#0b0a0c;color:#eee7dc;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;
        display:flex;flex-direction:column;align-items:center;padding:18px 18px calc(28px + env(safe-area-inset-bottom))}
   h1{font-size:20px;font-weight:500;letter-spacing:.08em;margin:6px 0 14px}
-  .tabs{display:flex;gap:8px;margin-bottom:14px}
-  .tabs button{background:#1b191c;color:#cfc6b8;border:1px solid #3a3533;border-radius:999px;padding:8px 18px;font-size:15px}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;justify-content:center}
+  .tabs button{background:#1b191c;color:#cfc6b8;border:1px solid #3a3533;border-radius:999px;padding:8px 16px;font-size:15px}
   .tabs button.on{background:#c9a76a;color:#15110c;border-color:#c9a76a}
   video{width:min(72vw,340px);aspect-ratio:1170/2532;object-fit:cover;border-radius:22px;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
   .still{margin:10px 0 4px;font-size:13px;color:#9c9388}
   .big{width:min(88vw,420px);margin-top:18px;padding:20px;border:0;border-radius:18px;font-size:22px;font-weight:600;letter-spacing:.06em;
        background:linear-gradient(135deg,#e3c27f,#b88d45);color:#1a130a}
+  .big:disabled{background:#3a342c;color:#8c8377}
+  #status{width:min(88vw,420px);margin-top:12px;padding:12px 14px;border-radius:12px;background:#17151a;border:1px solid #2e2a2c;
+          font-size:15px;line-height:1.6;color:#e6dccb;min-height:24px;text-align:center}
+  #status.ok{border-color:#6f8f5a}
+  #status.warn{border-color:#b88d45}
+  #status.err{border-color:#a8504a}
+  .inapp{width:min(88vw,420px);margin:12px 0 0;padding:14px;border-radius:12px;background:#3a2a14;border:1px solid #c9a76a;color:#f3e3c2;font-size:16px;line-height:1.6;text-align:center}
   .second{width:min(88vw,420px);margin-top:12px;padding:14px;border-radius:14px;font-size:16px;background:transparent;color:#d8cfbf;border:1px solid #4a443e;display:block;text-align:center;text-decoration:none}
+  .two{width:min(88vw,420px);display:flex;gap:10px}
+  .two a{flex:1;margin-top:12px}
   .hint{width:min(88vw,420px);margin-top:18px;font-size:14px;line-height:1.7;color:#b3aa9d}
   .hint b{color:#e3c27f;font-weight:600}
-  #status{width:min(88vw,420px);margin-top:10px;font-size:13px;color:#9c9388;min-height:18px;text-align:center}
 </style>
 </head>
 <body>
   <h1>AE 動態桌布・原況照片測試</h1>
   <div class="tabs">
-    <button id="t-club" class="on">夜店燈光</button>
+    <button id="t-sc" class="on">聚光燈＋夜店</button>
+    <button id="t-club">夜店燈光</button>
     <button id="t-spot">聚光燈</button>
   </div>
   <video id="v" playsinline muted loop autoplay controls></video>
   <div class="still">上方是影片預覽（與原況照片是同一段動態）</div>
 
-  <button class="big" id="share">存成原況照片</button>
+  <div class="inapp" id="inapp" hidden>這是 App 內建的瀏覽器，可能無法分享檔案。<br><b>請點右上角「⋯」→「用 Safari 打開」</b>再試一次。</div>
+
+  <button class="big" id="share" disabled>準備中…</button>
+  <div id="status">準備檔案中…</div>
+
   <a class="second" id="mp4" download>下載一般 MP4（備案）</a>
-  <div id="status"></div>
+  <div class="two">
+    <a class="second" id="jpg" download>下載照片 JPG</a>
+    <a class="second" id="mov" download>下載影片 MOV</a>
+  </div>
 
   <div class="hint">
     使用方式：<br>
     1. 用 iPhone 的 <b>Safari</b> 打開這頁。<br>
-    2. 按「<b>存成原況照片</b>」。<br>
+    2. 等按鈕從「準備中…」變成「存成原況照片」，再按它。<br>
     3. 分享選單裡如果出現「<b>儲存 2 個項目</b>」，就點它，照片和影片會一起存進相簿。<br>
     4. 打開「照片」App 長按那張圖，左上角出現「原況」就是成功。<br><br>
-    如果只存成一張普通照片和一段影片，請用下方「下載一般 MP4」，再用手機上的轉換 App 轉成原況照片。
+    如果沒有跳出分享選單，可以用「下載照片 JPG」和「下載影片 MOV」，或「下載一般 MP4」再用手機上的轉換 App 轉成原況照片。
   </div>
 
 <script>
 const sets = {
-  club:{v:'AE_club_lights_wallpaper.mp4', jpg:'IMG_AECL.JPG', mov:'IMG_AECL.MOV', mp4:'AE_club_lights_wallpaper.mp4', name:'AE_club_lights'},
-  spot:{v:'AE_spotlight_wallpaper.mp4', jpg:'IMG_AESP.JPG', mov:'IMG_AESP.MOV', mp4:'AE_spotlight_wallpaper.mp4', name:'AE_spotlight'}
+  sc:  {v:'AE_spotlight_club_live_wallpaper.mp4', jpg:'IMG_AESC.JPG', mov:'IMG_AESC.MOV', mp4:'AE_spotlight_club_live_wallpaper.mp4'},
+  club:{v:'AE_club_lights_wallpaper.mp4', jpg:'IMG_AECL.JPG', mov:'IMG_AECL.MOV', mp4:'AE_club_lights_wallpaper.mp4'},
+  spot:{v:'AE_spotlight_wallpaper.mp4', jpg:'IMG_AESP.JPG', mov:'IMG_AESP.MOV', mp4:'AE_spotlight_wallpaper.mp4'}
 };
-let cur = 'club';
-const v = document.getElementById('v'), st = document.getElementById('status');
-let cache = {};
-let ready = {};
+const tabs = {sc:'t-sc', club:'t-club', spot:'t-spot'};
+let cur = 'sc';
+const v = document.getElementById('v'), st = document.getElementById('status'), btn = document.getElementById('share');
+let cache = {}, ready = {}, failed = {};
+
+function setStatus(text, kind){
+  st.textContent = text;
+  st.className = kind || '';
+}
+function setButton(){
+  if(ready[cur]){ btn.disabled = false; btn.textContent = '存成原況照片'; }
+  else if(failed[cur]){ btn.disabled = true; btn.textContent = '檔案載入失敗'; }
+  else { btn.disabled = true; btn.textContent = '準備中…'; }
+}
 function load(key){
   cur = key;
-  document.getElementById('t-club').classList.toggle('on', key==='club');
-  document.getElementById('t-spot').classList.toggle('on', key==='spot');
+  for(const k in tabs) document.getElementById(tabs[k]).classList.toggle('on', k===key);
   v.src = sets[key].v; v.play().catch(()=>{});
   const a = document.getElementById('mp4'); a.href = sets[key].mp4; a.download = sets[key].mp4;
-  st.textContent = '';
+  const j = document.getElementById('jpg'); j.href = sets[key].jpg; j.download = sets[key].jpg;
+  const m = document.getElementById('mov'); m.href = sets[key].mov; m.download = sets[key].mov;
+  setButton();
+  if(ready[key]) setStatus('檔案已準備好，可以按「存成原況照片」。','ok');
+  else if(failed[key]) setStatus('檔案載入失敗：'+failed[key]+'。請重新整理頁面，或用下方下載。','err');
+  else setStatus('準備檔案中…','');
   prefetch(key);
 }
 async function getFile(url, name, type){
-  const r = await fetch(url); if(!r.ok) throw new Error('載入失敗 '+url);
+  const r = await fetch(url, {cache:'no-cache'}); if(!r.ok) throw new Error(url+' ('+r.status+')');
   const b = await r.blob();
   return new File([b], name, {type});
 }
@@ -75,27 +106,50 @@ function prefetch(key){
   cache[key] = Promise.all([
     getFile(s.jpg, s.jpg, 'image/jpeg'),
     getFile(s.mov, s.mov, 'video/quicktime')
-  ]).then(f=>{ ready[key]=f; return f; });
-}
-document.getElementById('t-club').onclick = ()=>load('club');
-document.getElementById('t-spot').onclick = ()=>load('spot');
-function doShare(files){
-  if(!navigator.share){ st.textContent='這個瀏覽器不支援分享，請改用下方 MP4 備案。'; return; }
-  if(navigator.canShare && !navigator.canShare({files})){ st.textContent='這個瀏覽器不能同時分享照片和影片，請用 iPhone 的 Safari 打開，或改用 MP4 備案。'; return; }
-  navigator.share({files}).then(()=>{
-    st.textContent = '分享選單已關閉。若剛剛選了「儲存 2 個項目」，請到照片 App 長按那張圖，確認左上角是否出現「原況」。';
+  ]).then(f=>{
+    ready[key]=f;
+    if(cur===key){ setButton(); setStatus('檔案已準備好，可以按「存成原況照片」。','ok'); }
+    return f;
   }).catch(e=>{
-    st.textContent = (e && e.name==='AbortError') ? '已取消。' : '無法分享：' + (e && e.message ? e.message : e);
+    failed[key]=e && e.message ? e.message : String(e);
+    delete cache[key];
+    if(cur===key){ setButton(); setStatus('檔案載入失敗：'+failed[key]+'。請重新整理頁面，或用下方下載。','err'); }
   });
 }
-document.getElementById('share').onclick = ()=>{
-  // Files are preloaded, so navigator.share runs directly inside the tap and iOS keeps the user gesture.
-  if(ready[cur]){ doShare(ready[cur]); return; }
-  st.textContent = '準備檔案中…';
-  cache[cur].then(()=>{ st.textContent='檔案準備好了，請再按一次「存成原況照片」。'; })
-           .catch(e=>{ st.textContent='載入失敗：'+e.message; });
+for(const k in tabs) document.getElementById(tabs[k]).onclick = ()=>load(k);
+
+btn.onclick = ()=>{
+  const files = ready[cur];
+  if(!files){ setStatus('檔案還在準備中，請稍等一下。','warn'); return; }
+  if(!navigator.share){
+    setStatus('這個瀏覽器不支援分享檔案。請用 iPhone 的 Safari 打開，或用下方「下載照片 JPG」「下載影片 MOV」。','warn'); return;
+  }
+  if(navigator.canShare && !navigator.canShare({files})){
+    setStatus('這個瀏覽器不能同時分享照片和影片。請用 iPhone 的 Safari 打開，或用下方「下載照片 JPG」「下載影片 MOV」。','warn'); return;
+  }
+  setStatus('正在開啟分享選單…','');
+  // Called synchronously inside the tap, so iOS keeps the user gesture.
+  let p;
+  try { p = navigator.share({files}); }
+  catch(e){ setStatus('無法分享：' + (e && e.message ? e.message : e) + '。請改用下方下載。','err'); return; }
+  p.then(()=>{
+    setStatus('分享選單已關閉。若剛剛選了「儲存 2 個項目」，請到照片 App 長按那張圖，確認左上角是否出現「原況」。','ok');
+  }).catch(e=>{
+    if(e && e.name==='AbortError') setStatus('已取消分享。想再試可以再按一次。','');
+    else setStatus('無法分享：' + (e && e.name ? e.name + ' ' : '') + (e && e.message ? e.message : e) + '。請改用下方下載。','err');
+  });
 };
-load('club');
+
+// In-app browser detection (LINE, Facebook, Instagram, Messenger, WeChat, other iOS webviews)
+(function(){
+  const ua = navigator.userAgent || '';
+  const inApp = /Line\/|FBAN|FBAV|FB_IAB|Instagram|Messenger|MicroMessenger|Twitter|TikTok|musical_ly|Snapchat|Pinterest/i.test(ua);
+  const iOS = /iPhone|iPad|iPod/.test(ua);
+  const webview = iOS && /AppleWebKit/.test(ua) && !/Safari/.test(ua);
+  if(inApp || webview) document.getElementById('inapp').hidden = false;
+})();
+
+load('sc');
 </script>
 </body>
 </html>

@@ -1,0 +1,1 @@
+{"headers":[{"source":"/(.*).MOV","headers":[{"key":"Content-Type","value":"video/quicktime"}]},{"source":"/(.*).JPG","headers":[{"key":"Content-Type","value":"image/jpeg"}]}]}

@@ -54,6 +54,7 @@ const sets = {
 let cur = 'club';
 const v = document.getElementById('v'), st = document.getElementById('status');
 let cache = {};
+let ready = {};
 function load(key){
   cur = key;
   document.getElementById('t-club').classList.toggle('on', key==='club');
@@ -74,22 +75,25 @@ function prefetch(key){
   cache[key] = Promise.all([
     getFile(s.jpg, s.jpg, 'image/jpeg'),
     getFile(s.mov, s.mov, 'video/quicktime')
-  ]);
+  ]).then(f=>{ ready[key]=f; return f; });
 }
 document.getElementById('t-club').onclick = ()=>load('club');
 document.getElementById('t-spot').onclick = ()=>load('spot');
-document.getElementById('share').onclick = async ()=>{
-  try{
-    st.textContent = '準備檔案中…';
-    const files = await cache[cur];
-    if(!navigator.share){ st.textContent='這個瀏覽器不支援分享，請改用下方 MP4 備案。'; return; }
-    if(navigator.canShare && !navigator.canShare({files})){ st.textContent='這個瀏覽器不能同時分享照片和影片，請用 iPhone 的 Safari 打開，或改用 MP4 備案。'; return; }
-    await navigator.share({files});
-    st.textContent = '已開啟分享選單。若選了「儲存 2 個項目」，請到照片 App 長按確認左上角是否出現「原況」。';
-  }catch(e){
-    if(e && e.name==='AbortError'){ st.textContent='已取消。'; }
-    else { st.textContent = '無法分享：' + (e && e.message ? e.message : e); }
-  }
+function doShare(files){
+  if(!navigator.share){ st.textContent='這個瀏覽器不支援分享，請改用下方 MP4 備案。'; return; }
+  if(navigator.canShare && !navigator.canShare({files})){ st.textContent='這個瀏覽器不能同時分享照片和影片，請用 iPhone 的 Safari 打開，或改用 MP4 備案。'; return; }
+  navigator.share({files}).then(()=>{
+    st.textContent = '分享選單已關閉。若剛剛選了「儲存 2 個項目」，請到照片 App 長按那張圖，確認左上角是否出現「原況」。';
+  }).catch(e=>{
+    st.textContent = (e && e.name==='AbortError') ? '已取消。' : '無法分享：' + (e && e.message ? e.message : e);
+  });
+}
+document.getElementById('share').onclick = ()=>{
+  // Files are preloaded, so navigator.share runs directly inside the tap and iOS keeps the user gesture.
+  if(ready[cur]){ doShare(ready[cur]); return; }
+  st.textContent = '準備檔案中…';
+  cache[cur].then(()=>{ st.textContent='檔案準備好了，請再按一次「存成原況照片」。'; })
+           .catch(e=>{ st.textContent='載入失敗：'+e.message; });
 };
 load('club');
 </script>

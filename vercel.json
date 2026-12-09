@@ -1,1 +1,6 @@
-{"headers":[{"source":"/(.*).MOV","headers":[{"key":"Content-Type","value":"video/quicktime"}]},{"source":"/(.*).JPG","headers":[{"key":"Content-Type","value":"image/jpeg"}]}]}
+{"headers":[
+ {"source":"/(.*).MOV","headers":[{"key":"Content-Type","value":"video/quicktime"}]},
+ {"source":"/(.*).JPG","headers":[{"key":"Content-Type","value":"image/jpeg"}]},
+ {"source":"/(.*).zip","headers":[{"key":"Content-Type","value":"application/zip"},{"key":"Content-Disposition","value":"attachment"},{"key":"Cache-Control","value":"no-cache"}]},
+ {"source":"/(.*).mp4","headers":[{"key":"Cache-Control","value":"no-cache"}]}
+]}

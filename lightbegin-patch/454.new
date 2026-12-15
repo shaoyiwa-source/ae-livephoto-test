@@ -1,0 +1,10 @@
+    let W=Math.round(Math.max(dist(P[0],P[1]),dist(P[3],P[2]))), H=Math.round(Math.max(dist(P[0],P[3]),dist(P[1],P[2])));
+    /* 12/14：斜拍時用透視幾何算紙張真正的長寬比（相機焦距由四角推算，算不出就用手機常見值），接近 A4／4:3／3:2／1:1 就對齊，避免拉正後變形 */
+    try{ const cw=c.width, chh=c.height, M=Math.max(cw,chh), u0=cw/2, v0=chh/2, h3=p=>[p[0],p[1],1], X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], D=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+      const m1=h3(P[0]), m2=h3(P[1]), m4=h3(P[2]), m3=h3(P[3]), k2=D(X(m1,m4),m3)/D(X(m2,m4),m3), k3=D(X(m1,m4),m2)/D(X(m3,m4),m2);
+      const n2=m2.map((v,i)=>k2*v-m1[i]), n3=m3.map((v,i)=>k3*v-m1[i]), zz=n2[2]*n3[2];
+      const f2=Math.abs(zz)>1e-12?-((n2[0]*n3[0]-(n2[0]*n3[2]+n2[2]*n3[0])*u0+zz*u0*u0)+(n2[1]*n3[1]-(n2[1]*n3[2]+n2[2]*n3[1])*v0+zz*v0*v0))/zz:-1;
+      const f=(f2>0&&Math.sqrt(f2)>.5*M&&Math.sqrt(f2)<2.2*M)?Math.sqrt(f2):.8*M, nn=n=>{ const a=(n[0]-u0*n[2])/f, b=(n[1]-v0*n[2])/f; return a*a+b*b+n[2]*n[2]; };
+      let ar=Math.sqrt(nn(n2)/nn(n3)), ar0=W/H;
+      if(isFinite(ar)&&ar>.2&&ar<5&&Math.abs(Math.log(ar/ar0))<.7){ for(const r of [Math.SQRT2,4/3,3/2,1,1/Math.SQRT2,3/4,2/3]) if(Math.abs(ar/r-1)<.035){ ar=r; break; }
+        const A=W*H; W=Math.round(Math.sqrt(A*ar)); H=Math.round(Math.sqrt(A/ar)); } }catch(e){}

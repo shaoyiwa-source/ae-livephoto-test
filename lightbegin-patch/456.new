@@ -1,0 +1,13 @@
+    ox.putImageData(od,0,0);
+    /* 12/15：拉正後再檢查四邊最外 3%：若有一條跟邊平行、整條都對得上的明顯色差線（別幅畫或背景的細邊），就切到那條線內側 */
+    try{ const px=(y,x)=>{ const i=(y*W+x)*4; return [o[i],o[i+1],o[i+2]]; };
+      const side=(n,w,at)=>{ const k=Math.max(5,Math.round(n*.03)), pos=[], st=[];
+        for(let s=0;s<8;s++){ const x0=Math.round(w*(.05+.9*s/8)), x1=Math.round(w*(.05+.9*(s+1)/8)), step=Math.max(1,Math.round((x1-x0)/60)), m=[];
+          for(let r=0;r<k+2;r++){ let a=0,b=0,cc=0,q=0; for(let x=x0;x<x1;x+=step){ const p=at(r,x); a+=p[0]; b+=p[1]; cc+=p[2]; q++; } m.push([a/q,b/q,cc/q]); }
+          let bi=0,bv=-1; for(let r=1;r<m.length-1;r++){ const d=Math.hypot(m[r+1][0]-m[r-1][0],m[r+1][1]-m[r-1][1],m[r+1][2]-m[r-1][2])/2; if(d>bv){ bv=d; bi=r; } }
+          pos.push(bi); st.push(bv); }
+        const srt=pos.slice().sort((a,b)=>a-b), med=(srt[3]+srt[4])/2; let ag=0; for(let i=0;i<8;i++) if(Math.abs(pos[i]-med)<=2&&st[i]>10) ag++;
+        return (ag>=6&&med>=1)?Math.round(med)+2:0; };
+      const t=side(H,W,(r,x)=>px(r,x)), b=side(H,W,(r,x)=>px(H-1-r,x)), l=side(W,H,(r,x)=>px(x,r)), rr=side(W,H,(r,x)=>px(x,W-1-r));
+      if(t||b||l||rr){ const nw=W-l-rr, nh=H-t-b; if(nw>W*.9&&nh>H*.9){ const o2=document.createElement('canvas'); o2.width=nw; o2.height=nh; o2.getContext('2d').drawImage(out,l,t,nw,nh,0,0,nw,nh); return o2; } } }catch(e){}
+    return out; }

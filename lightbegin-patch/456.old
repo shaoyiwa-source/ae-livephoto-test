@@ -1,0 +1,1 @@
+    ox.putImageData(od,0,0); return out; }

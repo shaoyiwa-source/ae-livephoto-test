@@ -1,0 +1,6 @@
+<div class="lbLock" data-noi18n><p class="lbZh L-zh">萌盛光綻</p><p class="lbEn">LightBegin</p></div>
+      <style>#vHome .luxTop .luxBrand{visibility:hidden}
+      #vHome .lbLock{text-align:center;margin:26px 0 26px}
+      #vHome .lbLock .lbZh{margin:0;font:600 clamp(30px,8.4vw,44px)/1.15 "Noto Serif TC",serif;letter-spacing:.32em;text-indent:.32em;background:linear-gradient(180deg,#f6e3a6,#c9a45a);-webkit-background-clip:text;background-clip:text;color:transparent}
+      #vHome .lbLock .lbEn{margin:10px 0 0;font:italic 400 clamp(15px,4vw,19px)/1 Georgia,"Times New Roman",serif;letter-spacing:.28em;color:#cdb27a}
+      html[lang^="en"] #vHome .lbLock .lbEn,body.en #vHome .lbLock .lbEn{font-size:clamp(28px,8vw,40px);font-style:italic;font-weight:600;color:#e9cf88;letter-spacing:.06em;margin-top:0}</style>

@@ -7,7 +7,9 @@
         for(const fl of [[-1,1],[1,-1]]){ const t=document.createElement("canvas"); t.width=Math.round(c.width*s); t.height=Math.round(c.height*s); const g=t.getContext("2d"); g.translate(fl[0]<0?t.width:0,fl[1]<0?t.height:0); g.scale(fl[0],fl[1]); g.drawImage(c,0,0,t.width,t.height);
           const r=PN.run(t), q2=PN.quadOf(r.P,r.H,r.W); if(!q2){ d=1; break; } const B=q2.map(p=>[fl[0]<0?1-p[0]:p[0],fl[1]<0?1-p[1]:p[1]]);
           for(const a of A){ let m=9; for(const b of B) m=Math.min(m,Math.hypot(a[0]-b[0],a[1]-b[1])); d=Math.max(d,m); } }
-        PN.conf=cf; if(d>.15) v=Math.min(v,.5); }
+        PN.conf=cf; /* 12/19 22:xx：只有「信心低」或「框的角明顯不是直角又信心不夠高」或「翻過來看差很多」才提醒，減少多餘提醒 */
+        let ang=0; for(let i=0;i<4;i++){ const a=q[(i+3)%4],o=q[i],b=q[(i+1)%4], ux=a[0]-o[0],uy=a[1]-o[1],vx=b[0]-o[0],vy=b[1]-o[1]; ang=Math.max(ang,Math.abs(Math.acos(Math.max(-1,Math.min(1,(ux*vx+uy*vy)/Math.hypot(ux,uy)/Math.hypot(vx,vy))))*180/Math.PI-90)); }
+        v=(d>.15||cf<.80||(ang>9&&cf<.94))?.5:.99; }
       CONF.set(c,v); } }catch(e){} return q; };
   window.AE_NEEDFIX=x=>{ if(!x||!x.w||x.nfDone) return false; const v=CONF.get(x.w.src); return typeof v==="number"&&v<.93; };
   const T=(z,e)=>(window.aeI18n&&aeI18n.lang()==="en")?e:z;

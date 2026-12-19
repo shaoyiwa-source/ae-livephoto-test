@@ -1,0 +1,24 @@
+/* 12/19：模型沒把握（信心 <0.9）的照片，縮圖標「請拖四角」，並提供「逐張確認」：自動打開那張的調整邊框，拖四個角就好 */
+(function(){ if(typeof FX==="undefined"||FX._nf) return; FX._nf=1; const CONF=new WeakMap(), q0=FX.quadOf;
+  /* 信心＝模型框和機率圖的吻合度，再加「左右翻過來再看一次」：兩次框差很多＝沒把握 */
+  FX.quadOf=c=>{ const q=q0(c); try{ if(c&&typeof c==="object"){ let v=q?1:null;
+      if(q&&window.PN&&FX.wasRefined&&FX.wasRefined()){ v=PN.conf; const cf=PN.conf;
+        const A=q.map(p=>[p[0]/c.width,p[1]/c.height]), s=Math.min(1,512/Math.max(c.width,c.height)); let d=0;
+        for(const fl of [[-1,1],[1,-1]]){ const t=document.createElement("canvas"); t.width=Math.round(c.width*s); t.height=Math.round(c.height*s); const g=t.getContext("2d"); g.translate(fl[0]<0?t.width:0,fl[1]<0?t.height:0); g.scale(fl[0],fl[1]); g.drawImage(c,0,0,t.width,t.height);
+          const r=PN.run(t), q2=PN.quadOf(r.P,r.H,r.W); if(!q2){ d=1; break; } const B=q2.map(p=>[fl[0]<0?1-p[0]:p[0],fl[1]<0?1-p[1]:p[1]]);
+          for(const a of A){ let m=9; for(const b of B) m=Math.min(m,Math.hypot(a[0]-b[0],a[1]-b[1])); d=Math.max(d,m); } }
+        PN.conf=cf; if(d>.15) v=Math.min(v,.5); }
+      CONF.set(c,v); } }catch(e){} return q; };
+  window.AE_NEEDFIX=x=>{ if(!x||!x.w||x.nfDone) return false; const v=CONF.get(x.w.src); return typeof v==="number"&&v<.93; };
+  const T=(z,e)=>(window.aeI18n&&aeI18n.lang()==="en")?e:z;
+  const st=document.createElement("style"); st.textContent="#shotGrid .shotTh{position:relative}#shotGrid .nfB{position:absolute;left:4px;right:4px;bottom:4px;background:rgba(214,120,40,.92);color:#fff;font:600 11px/1.6 sans-serif;text-align:center;border-radius:3px;pointer-events:none}#nfGo{margin:8px 0 0;width:100%;border:1px solid #d6782a;color:#f3b37a;background:transparent;border-radius:999px;padding:10px 14px;font-size:15px}"; document.head.appendChild(st);
+  const fixOne=i=>{ const d=$("shotGrid")&&$("shotGrid").children[i]; if(!d) return; (d.querySelector("img")||d).click(); setTimeout(()=>{ const b=$("rvF"); if(b) b.click(); },250); };
+  setInterval(()=>{ try{ const g=$("shotGrid"); if(!g||typeof SH==="undefined") return; let n=0, first=-1;
+    SH.forEach((x,i)=>{ const d=g.children[i]; if(!d) return; const need=AE_NEEDFIX(x); let b=d.querySelector(".nfB");
+      if(need){ n++; if(first<0) first=i; if(!b){ b=document.createElement("span"); b.className="nfB"; b.textContent=T("拖四角","Fix"); d.appendChild(b); } } else if(b) b.remove(); });
+    let go=$("nfGo"); const p=$("preN");
+    if(n&&p){ if(!go){ go=document.createElement("button"); go.type="button"; go.id="nfGo"; go.setAttribute("data-noi18n",""); p.after(go); go.onclick=()=>{ const i=SH.findIndex(x=>AE_NEEDFIX(x)); if(i>=0){ SH[i].nfDone=true; fixOne(i); } }; }
+      go.textContent=T(`有 ${n} 張我沒把握，點這裡逐張拖一下四角`,`${n} photo${n>1?"s":""} need a quick corner check — tap to fix`); }
+    else if(go) go.remove(); }catch(e){} },700);
+})();
+/* 發布前補基本資料

@@ -1,0 +1,364 @@
+/* 12/20：萌盛光綻標準功能（客人自己開關，不用請 AI 重做網頁）
+   ① 線上預約：選項目→日期→時段→留聯絡方式；店家在編輯頁「收到的預約」看、可取消（shoot_bookings）
+   ② 多頁：編輯頁自己新增／排序頁面（課程介紹、師資…），多頁版面每頁獨立一頁；作品可依系列分頁
+   ③ AE 光感展廳（digital sensation）：開場滿版的畫、顏色從畫裡取、金色細線、慢慢的光暈、光跟著手指走、訪客點了才播的背景音 */
+(function(){ if(window.__LB460) return; window.__LB460=1;
+const UIEN=()=>!!(window.aeI18n&&aeI18n.lang&&aeI18n.lang()==="en");
+const pad=n=>String(n).padStart(2,"0"), ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dOf=s=>{ const m=String(s).match(/^(\d{4})-(\d\d)-(\d\d)$/); return m?new Date(+m[1],+m[2]-1,+m[3]):null; };
+const ext=()=>{ if(!ABOUT.ext||typeof ABOUT.ext!=="object") ABOUT.ext={}; return ABOUT.ext; };
+function bkNorm(b){ if(!b||typeof b!=="object") return null;
+  const t=Array.isArray(b.times)?[...new Set(b.times.filter(t=>/^[0-2]\d:[0-5]\d$/.test(t)))].sort():[];
+  return {on:!!b.on, title:String(b.title||"").slice(0,20), items:Array.isArray(b.items)?b.items.filter(i=>i&&String(i.n||"").trim()).slice(0,20).map(i=>({n:String(i.n).slice(0,40),d:String(i.d||"").slice(0,40),p:String(i.p||"").slice(0,30)})):[],
+    days:Array.isArray(b.days)?b.days.map(Number).filter(d=>d>=0&&d<=6):[1,2,3,4,5,6], times:t, cap:Math.min(50,Math.max(1,parseInt(b.cap)||1)), ahead:Math.min(180,Math.max(1,parseInt(b.ahead)||30)),
+    off:Array.isArray(b.off)?b.off.filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort():[], note:String(b.note||"").slice(0,300)}; }
+
+/* ---------- 樣式 ---------- */
+(function(){ const st=document.createElement("style"); st.id="lb460Css"; st.textContent=`
+.site .sBook .sBkLead{margin:-14px 0 28px;color:var(--mute);font-size:15px;line-height:1.9;max-width:36em}
+.sBk{display:grid;gap:26px;max-width:760px}
+.sBk h3{margin:0 0 12px;font:600 13px/1.4 "Noto Serif TC",serif;letter-spacing:.28em;color:var(--acc)}
+.sBkItems{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.sBk button{font:inherit;color:inherit;cursor:pointer}
+.sBkItems button{display:grid;gap:4px;text-align:left;padding:16px 18px;border:1px solid var(--line);border-radius:4px;background:transparent;transition:border-color .25s,background .25s}
+.sBkItems button b{font-size:16px;letter-spacing:.06em}.sBkItems button span{font-size:13px;color:var(--mute)}
+.sBkDays{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.sBkDays button{flex:none;scroll-snap-align:start;display:grid;gap:2px;justify-items:center;min-width:66px;padding:12px 8px;border:1px solid var(--line);border-radius:4px;background:transparent}
+.sBkDays button b{font:500 18px/1 "Cormorant Garamond","Noto Serif TC",serif;letter-spacing:.04em}.sBkDays button span{font-size:12px;color:var(--mute);letter-spacing:.1em}
+.sBkTimes{display:flex;flex-wrap:wrap;gap:8px}
+.sBkTimes button{display:grid;gap:2px;justify-items:center;min-width:84px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:transparent;font-variant-numeric:tabular-nums}
+.sBkTimes button b{font-size:17px;letter-spacing:.06em}.sBkTimes button span{font-size:11.5px;color:var(--mute)}
+.sBk button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.sBk button:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.sBk button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sBkEmpty{color:var(--mute);font-size:14px;margin:0}
+.sBkForm{display:grid;gap:10px}
+.sBkForm input,.sBkForm textarea,.sBkForm select{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:4px;border:1px solid var(--line);background:rgba(128,128,128,.06);color:inherit;font:inherit;font-size:16px}
+.sBkForm textarea{min-height:84px;resize:vertical}.sBkRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.sBkRow{grid-template-columns:1fr}}
+.sBkSum{margin:4px 0 0;padding:14px 16px;border-left:2px solid var(--acc);background:rgba(128,128,128,.07);font-size:15px;line-height:1.7}
+.sBkGo{justify-self:start;padding:14px 34px;border-radius:999px;border:0;background:var(--acc);color:#111!important;font-weight:600;letter-spacing:.14em}
+.sBkGo:disabled{opacity:.45;text-decoration:none!important}
+.sBkMsg{margin:0;font-size:14px;color:var(--mute);min-height:1.4em}
+.sBkNote{margin:0;font-size:13.5px;color:var(--mute);line-height:1.8}
+.sBkDone{padding:26px 24px;border:1px solid var(--acc);border-radius:4px;display:grid;gap:10px}
+.sBkDone h3{margin:0;font:600 20px/1.4 "Noto Serif TC",serif;letter-spacing:.1em;color:var(--ink)}
+.sBkDone p{margin:0;color:var(--mute);line-height:1.8}
+.sBkDone button{justify-self:start;padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:transparent}
+/* 編輯頁 */
+.lbEd{margin:6px 0;border:1px solid rgba(205,178,122,.22);border-radius:10px;padding:0 14px}
+.lbEd>summary{cursor:pointer;padding:14px 0;font-weight:600;letter-spacing:.06em;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.lbEd>summary::-webkit-details-marker{display:none}.lbEd>summary::after{content:"＋";margin-left:auto;color:#cdb27a}.lbEd[open]>summary::after{content:"－"}
+.lbEd>summary small{font-weight:400;color:#8e8676;font-size:12.5px;letter-spacing:0}.lbEd>summary b{color:#e3c27a;font-size:13px}
+.lbEdB{display:grid;gap:12px;padding:0 0 16px}
+.lbLab{margin:6px 0 0;font-size:13px;color:#a59d8e;letter-spacing:.06em}
+.lbChk{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:15px}.lbChk input{width:20px;height:20px;accent-color:#cdb27a;flex:none}
+.lbPg,.lbBkIt{display:grid;gap:8px;padding:12px;border:1px solid rgba(205,178,122,.16);border-radius:8px;background:rgba(255,255,255,.02)}
+.lbPgH{display:flex;gap:6px;align-items:center}.lbPgH input{flex:1}
+.lbIco{flex:none;width:38px;height:38px;border-radius:8px;border:1px solid rgba(205,178,122,.25);background:transparent;color:#d8ccae;font:inherit;cursor:pointer}
+.lbIco:disabled{opacity:.3}.lbIco.del{color:#e59a8a}
+.lbEd input[type=text],.lbEd input[type=time],.lbEd input[type=date],.lbEd textarea,.lbEd select{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid rgba(205,178,122,.25);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+.lbEd textarea{min-height:96px;resize:vertical}
+.lbAdd{justify-self:start;padding:9px 16px;border-radius:999px;border:1px dashed rgba(205,178,122,.5);background:transparent;color:#e3c27a;font:inherit;cursor:pointer}
+.lbChips{display:flex;flex-wrap:wrap;gap:6px}
+.lbChips button{padding:8px 12px;border-radius:999px;border:1px solid rgba(205,178,122,.28);background:transparent;color:#d8ccae;font:inherit;font-size:14px;cursor:pointer}
+.lbChips button[aria-pressed=true]{background:rgba(205,178,122,.2);border-color:#cdb27a;color:#f1dfae}
+.lbChips .x::after{content:" ×";opacity:.6}
+.lbInl{display:flex;gap:8px;align-items:center}.lbInl input{flex:1}.lbInl label{display:flex;gap:8px;align-items:center;flex:1}
+.lbBkL{display:grid;gap:2px}.lbBkD{margin:10px 0 2px;font-size:13px;color:#cdb27a;letter-spacing:.08em}
+.lbBkR{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid rgba(205,178,122,.14);font-size:14px}
+.lbBkR.x{opacity:.45}.lbBkR.x .lbBkW{text-decoration:line-through}.lbBkR time{font-variant-numeric:tabular-nums;color:#f1dfae}
+.lbBkR small{display:block;color:#8e8676}.lbBkR a{color:#e3c27a}
+.lbBkR button{padding:6px 12px;border-radius:999px;border:1px solid rgba(229,154,138,.4);background:transparent;color:#e59a8a;font:inherit;font-size:12.5px;cursor:pointer}
+/* AE 光感 選項色票 */
+.pvSw.lumen{background:radial-gradient(70% 90% at 30% 20%,#5b2a86,#0a0710 70%)}
+.pvSw.lumen s{background:linear-gradient(135deg,#ffb547,#ff5fa2 40%,#5ad1ff);border:1px solid #e8c77a;box-shadow:0 0 18px rgba(255,170,90,.6)}
+.thSw.lumen{background:radial-gradient(70% 90% at 30% 20%,#5b2a86,#0a0710 70%)}
+.thSw.lumen s{background:linear-gradient(135deg,#ffb547,#ff5fa2 40%,#5ad1ff);border:1px solid #e8c77a;box-shadow:0 0 14px rgba(255,170,90,.7)}
+`; document.head.appendChild(st); })();
+
+/* ---------- AE 光感展廳樣式 ---------- */
+(function(){ const st=document.createElement("style"); st.id="lumenCss"; st.textContent=`
+.site.th-lumen{--bg:#07060a;--ink:#f6f1e7;--mute:#b3aa9a;--acc:#e6c77d;--line:rgba(230,199,125,.22);--c1:#e6c77d;--c2:#9b6bff;--c3:#3fc8ff;background:var(--bg)}
+.site.th-lumen{isolation:isolate}
+.site.th-lumen::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40vmax 40vmax at 12% 18%,color-mix(in srgb,var(--c1) 34%,transparent),transparent 70%),radial-gradient(46vmax 46vmax at 88% 30%,color-mix(in srgb,var(--c2) 30%,transparent),transparent 70%),radial-gradient(50vmax 50vmax at 40% 92%,color-mix(in srgb,var(--c3) 26%,transparent),transparent 70%);opacity:.55;filter:blur(10px);animation:lmDrift 38s ease-in-out infinite alternate}
+.site.th-lumen .lmGlow{position:fixed;left:0;top:0;width:44vmax;height:44vmax;margin:-22vmax 0 0 -22vmax;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(circle,color-mix(in srgb,var(--c1) 26%,transparent),transparent 62%);mix-blend-mode:screen;opacity:0;transition:opacity .9s;will-change:transform}
+.site.th-lumen.lmOn .lmGlow{opacity:.85}
+@keyframes lmDrift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3%,2%,0) scale(1.08)}100%{transform:translate3d(2%,-3%,0) scale(1.03)}}
+@keyframes lmKen{from{transform:scale(1.04)}to{transform:scale(1.16)}}
+@keyframes lmBreath{0%,100%{opacity:.35}50%{opacity:.75}}
+@keyframes lmSweep{0%{transform:translateX(-120%) skewX(-18deg)}60%,100%{transform:translateX(220%) skewX(-18deg)}}
+@keyframes lmRise{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* 開場：滿版的畫 */
+.site.th-lumen .sHero{position:relative;min-height:100svh;display:grid!important;grid-template-columns:1fr!important;align-items:end;padding:0!important;overflow:hidden;isolation:isolate}
+.site.th-lumen .sHero::before,.site.th-lumen .sHero::after{display:none!important}
+.site.th-lumen .sHeroArt{display:none!important}
+.site.th-lumen .lmBg{position:absolute;inset:0;z-index:-2;overflow:hidden}
+.site.th-lumen .lmBg img{width:100%;height:100%;object-fit:cover;animation:lmKen 32s ease-in-out infinite alternate;transform-origin:60% 40%;filter:saturate(1.12) contrast(1.04)}
+.site.th-lumen .lmBg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 0%,rgba(7,6,10,.82) 30%,rgba(7,6,10,.25) 62%,rgba(7,6,10,.55) 100%)}
+.site.th-lumen .lmBg i{position:absolute;inset:-20%;background:radial-gradient(30% 30% at 50% 45%,color-mix(in srgb,var(--c1) 45%,transparent),transparent 70%);mix-blend-mode:screen;animation:lmBreath 9s ease-in-out infinite}
+.site.th-lumen .sHeroTxt{position:relative;padding:0 clamp(22px,8vw,120px) clamp(54px,11vh,110px)!important;text-align:center;max-width:980px;margin:0 auto!important;animation:lmRise 1.6s .2s cubic-bezier(.2,.7,.2,1) both}
+.site.th-lumen .sHeroTxt h1{color:#fff;text-shadow:0 0 40px color-mix(in srgb,var(--c1) 55%,transparent),0 2px 18px rgba(0,0,0,.5);font-size:clamp(42px,9vw,104px)!important}
+.site.th-lumen .sHeroTxt .sKicker{color:var(--c1)!important}
+.site.th-lumen .sHeroTxt .sKicker i{background:linear-gradient(90deg,transparent,var(--acc),transparent)!important;width:46px!important;opacity:1!important}
+.site.th-lumen .sHeroTxt .sTag{color:rgba(246,241,231,.86)}
+.site.th-lumen .sDown{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--acc) 70%,transparent)!important;color:var(--ink)!important;background:rgba(7,6,10,.35)!important;backdrop-filter:blur(6px)}
+.site.th-lumen .sDown::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,240,200,.35),transparent);animation:lmSweep 4.8s ease-in-out infinite}
+.site.th-lumen .lmLine{display:block;width:min(240px,50vw);height:1px;margin:22px auto;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+/* 導覽列 */
+.site.th-lumen .sNav{background:transparent;border-bottom:1px solid transparent;transition:background .5s,border-color .5s}
+.site.th-lumen .sNav.scrolled{background:rgba(7,6,10,.72)!important;backdrop-filter:blur(14px);border-bottom-color:var(--line)}
+.site.th-lumen .sLinks a.on{color:var(--acc)}
+/* 區塊：金色細線＋取色 */
+.site.th-lumen .sX,.site.th-lumen .sContact,.site.th-lumen .sAbout,.site.th-lumen .sSec{border-top:0!important;position:relative}
+.site.th-lumen .sX::before,.site.th-lumen .sContact::before,.site.th-lumen .sAbout::before{content:"";position:absolute;top:0;left:50%;width:min(320px,60vw);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.8}
+.site.th-lumen .sKicker{color:var(--c1)!important;letter-spacing:.42em}
+.site.th-lumen .sX h2,.site.th-lumen .sAbout h2,.site.th-lumen .sContact h2,.site.th-lumen .sSecHd h2{color:var(--ink);text-shadow:0 0 28px color-mix(in srgb,var(--c2) 35%,transparent)}
+.site.th-lumen .sSecHd{border-bottom:1px solid var(--line)!important}
+.site.th-lumen .sNo{color:var(--acc)!important}
+/* 作品：金色細框＋光暈 */
+.site.th-lumen .sFr{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01))!important;padding:clamp(8px,1.2vw,14px)!important;border:1px solid color-mix(in srgb,var(--acc) 55%,transparent)!important;box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 4px rgba(7,6,10,.7),0 0 0 5px color-mix(in srgb,var(--acc) 18%,transparent)!important;transition:box-shadow .8s,transform .8s}
+.site.th-lumen .sPiece{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.site.th-lumen .sPiece:hover .sFr,.site.th-lumen .sPiece:focus-visible .sFr{box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 4px rgba(7,6,10,.7),0 0 0 5px color-mix(in srgb,var(--acc) 40%,transparent),0 0 60px color-mix(in srgb,var(--c1) 45%,transparent)!important}
+.site.th-lumen .sPiece:hover{transform:translateY(-6px)}
+.site.th-lumen .sWall p{font-family:"Cormorant Garamond","Noto Serif TC",serif;font-style:italic;font-size:clamp(24px,3.6vw,44px)!important;line-height:1.6;color:#fff;text-shadow:0 0 36px color-mix(in srgb,var(--c1) 50%,transparent)}
+.site.th-lumen .sWallRule{background:linear-gradient(180deg,transparent,var(--acc),transparent)!important}
+.site.th-lumen .sOff,.site.th-lumen .sBkItems button,.site.th-lumen .sBkDays button,.site.th-lumen .sBkTimes button,.site.th-lumen .sFaq details{background:rgba(255,255,255,.025);border-color:var(--line);backdrop-filter:blur(6px)}
+.site.th-lumen .sOff:hover{border-color:color-mix(in srgb,var(--acc) 70%,transparent);box-shadow:0 0 40px color-mix(in srgb,var(--c2) 18%,transparent)}
+.site.th-lumen .sBuy,.site.th-lumen .sInq button,.site.th-lumen .sBkGo{background:linear-gradient(135deg,#f3dca0,var(--acc) 45%,#b88d3c)!important;color:#140f05!important;border:0!important;box-shadow:0 8px 28px color-mix(in srgb,var(--acc) 30%,transparent)}
+.site.th-lumen .sCBtns a{border-color:var(--line)!important;background:rgba(255,255,255,.025)}
+.site.th-lumen .sFoot{border-top:0!important;position:relative}
+.site.th-lumen .sFoot::before{content:"";position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+/* 聲音鈕 */
+.lmSnd{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:999px;border:1px solid rgba(230,199,125,.5);background:rgba(7,6,10,.62);backdrop-filter:blur(10px);color:#f6f1e7;font:500 13px/1 "Noto Serif TC",serif;letter-spacing:.12em;cursor:pointer}
+.lmSnd i{display:flex;gap:2px;align-items:flex-end;height:14px}.lmSnd i b{width:2px;height:4px;background:#e6c77d;border-radius:1px;transition:height .3s}
+.lmSnd.on i b{animation:lmEq 1.1s ease-in-out infinite}.lmSnd.on i b:nth-child(2){animation-delay:.2s}.lmSnd.on i b:nth-child(3){animation-delay:.45s}.lmSnd.on i b:nth-child(4){animation-delay:.1s}
+@keyframes lmEq{0%,100%{height:3px}50%{height:14px}}
+body:has(#pvBar) .lmSnd{bottom:calc(92px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){.site.th-lumen::before,.site.th-lumen .lmBg img,.site.th-lumen .lmBg i,.site.th-lumen .sDown::after,.site.th-lumen .sHeroTxt{animation:none!important}.site.th-lumen .lmGlow{display:none}}
+.site.th-lumen.lmLite::before{animation:none}.site.th-lumen.lmLite .lmBg i{animation:none}
+`; document.head.appendChild(st); })();
+
+/* ---------- 公開網站：取色、光、聲音 ---------- */
+function lmPalette(src,root){ try{ const im=new Image(); if(!/^(blob:|data:)/.test(src)) im.crossOrigin="anonymous"; im.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=c.height=40; const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(im,0,0,40,40); const d=g.getImageData(0,0,40,40).data, B=[];
+      for(let i=0;i<d.length;i+=4){ const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255, mx=Math.max(r,gg,b), mn=Math.min(r,gg,b), s=mx?(mx-mn)/mx:0; if(s<.28||mx<.3) continue; let h=0; const dd=mx-mn; if(dd){ h=mx===r?((gg-b)/dd)%6:mx===gg?(b-r)/dd+2:(r-gg)/dd+4; h=(h*60+360)%360; } const k=Math.floor(h/30); const w=s*mx; B[k]=B[k]||{w:0,r:0,g:0,b:0}; B[k].w+=w; B[k].r+=d[i]*w; B[k].g+=d[i+1]*w; B[k].b+=d[i+2]*w; }
+      const top=B.map((x,k)=>x&&{k,...x}).filter(Boolean).sort((a,b)=>b.w-a.w); const pick=[]; for(const t of top){ if(pick.every(p=>Math.min(Math.abs(p.k-t.k),12-Math.abs(p.k-t.k))>=2)) pick.push(t); if(pick.length===3) break; }
+      const hex=t=>{ let r=t.r/t.w,g2=t.g/t.w,b=t.b/t.w; const m=Math.max(r,g2,b); const f=m<200?200/m:1; r=Math.min(255,r*f); g2=Math.min(255,g2*f); b=Math.min(255,b*f); return "#"+[r,g2,b].map(v=>Math.round(v).toString(16).padStart(2,"0")).join(""); };
+      pick.forEach((t,i)=>root.style.setProperty("--c"+(i+1),hex(t))); }catch(e){} }; im.src=src; }catch(e){} }
+let LM_AUD=null, LM_CTX=null;
+function lmChime(){ try{ if(!LM_AUD||LM_AUD.paused) return; LM_CTX=LM_CTX||new (window.AudioContext||window.webkitAudioContext)(); const t=LM_CTX.currentTime;
+  [523.25,783.99,1046.5].forEach((f,i)=>{ const o=LM_CTX.createOscillator(), g=LM_CTX.createGain(); o.type="sine"; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.05/(i+1),t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+2.2); o.connect(g).connect(LM_CTX.destination); o.start(t+i*.06); o.stop(t+2.4); }); }catch(e){} }
+function lmApply(root,v,x){ const L=x.lumen&&typeof x.lumen==="object"?x.lumen:{}, en=root.dataset.lang==="en";
+  root.classList.add("th-lumen"); const hero=root.querySelector(".sHero"), img=root.querySelector(".sHeroArt img")||root.querySelector(".sPiece img");
+  if(hero&&img&&!hero.querySelector(".lmBg")){ hero.insertAdjacentHTML("afterbegin",`<div class="lmBg" aria-hidden="true"><img src="${escH(img.getAttribute("src"))}" alt=""><i></i></div>`); lmPalette(img.getAttribute("src"),root); }
+  const h1=root.querySelector(".sHeroTxt h1"); if(h1&&!root.querySelector(".sHeroTxt .lmLine")) h1.insertAdjacentHTML("afterend",'<i class="lmLine" aria-hidden="true"></i>');
+  const lite=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||(navigator.deviceMemory&&navigator.deviceMemory<=2); root.classList.toggle("lmLite",!!lite);
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(L.glow!==false&&!reduce&&!root.querySelector(".lmGlow")){ const gl=document.createElement("div"); gl.className="lmGlow"; gl.setAttribute("aria-hidden","true"); root.appendChild(gl); let tx=innerWidth/2,ty=innerHeight*.4,cx=tx,cy=ty,raf=0,idle=0;
+    const loop=()=>{ cx+=(tx-cx)*.08; cy+=(ty-cy)*.08; gl.style.transform=`translate3d(${cx}px,${cy}px,0)`; raf=(Math.abs(tx-cx)+Math.abs(ty-cy)>.5)?requestAnimationFrame(loop):0; };
+    const mv=e=>{ if(!root.isConnected) return removeEventListener("pointermove",mv); tx=e.clientX; ty=e.clientY; root.classList.add("lmOn"); clearTimeout(idle); idle=setTimeout(()=>root.classList.remove("lmOn"),2600); if(!raf) raf=requestAnimationFrame(loop); };
+    addEventListener("pointermove",mv,{passive:true}); addEventListener("pointerdown",mv,{passive:true}); }
+  document.querySelectorAll(".lmSnd").forEach(b=>b.remove()); if(LM_AUD){ try{ LM_AUD.pause(); }catch(e){} LM_AUD=null; }
+  if(L.snd!==false){ const b=document.createElement("button"); b.type="button"; b.className="lmSnd"; b.setAttribute("data-noi18n",""); const lab=on=>on?(en?"Sound on":"聲音開"):(en?"Sound":"聲音");
+    b.innerHTML=`<i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>${lab(false)}</span>`; b.setAttribute("aria-pressed","false"); b.setAttribute("aria-label",en?"Play ambient sound":"播放背景聲音");
+    b.addEventListener("click",()=>{ if(!LM_AUD){ LM_AUD=new Audio(/^https?:\/\//.test(L.src||"")?L.src:"/film-ambient.m4a"); LM_AUD.loop=true; LM_AUD.volume=0; }
+      const on=LM_AUD.paused; if(on){ LM_AUD.play().then(()=>{ let vv=0; const up=setInterval(()=>{ vv=Math.min(.55,vv+.05); if(LM_AUD) LM_AUD.volume=vv; if(vv>=.55) clearInterval(up); },120); lmChime(); }).catch(()=>{ b.querySelector("span").textContent=en?"Can't play":"無法播放"; }); } else LM_AUD.pause();
+      b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); b.querySelector("span").textContent=lab(on); });
+    document.body.appendChild(b);
+    root.querySelectorAll(".sPiece").forEach(f=>f.addEventListener("click",lmChime)); }
+}
+/* 離開網站（回編輯）時收掉聲音鈕 */
+if(typeof sitePreviewClose==="function"){ const _c=sitePreviewClose; sitePreviewClose=function(){ document.querySelectorAll(".lmSnd").forEach(b=>b.remove()); if(LM_AUD){ try{ LM_AUD.pause(); }catch(e){} LM_AUD=null; } return _c.apply(this,arguments); }; }
+
+/* ---------- 公開網站：預約區塊 ---------- */
+function bkSite(root,v,x){ const b=bkNorm(x.book); if(!b||!b.on||!b.times.length) return null; const en=root.dataset.lang==="en", L=(z,e)=>en?e:z;
+  const WD=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["週日","週一","週二","週三","週四","週五","週六"];
+  const sec=document.createElement("section"); sec.className="sX sBook"; sec.id="book"; sec.setAttribute("data-noi18n","");
+  const today=new Date(); today.setHours(0,0,0,0); const days=[]; for(let i=0;i<b.ahead;i++){ const d=new Date(today); d.setDate(d.getDate()+i); if(b.days.includes(d.getDay())&&!b.off.includes(ymd(d))) days.push(d); }
+  const S2={item:b.items.length?0:-1, day:"", time:"", taken:{}, busy:false};
+  const nowMin=()=>{ const n=new Date(); return n.getHours()*60+n.getMinutes(); }, tm=t=>+t.slice(0,2)*60+ +t.slice(3);
+  const left=(d,t)=>b.cap-(S2.taken[d+" "+t]||0), past=(d,t)=>d===ymd(new Date())&&tm(t)<=nowMin()+30;
+  const dayOpen=d=>b.times.some(t=>!past(d,t)&&left(d,t)>0);
+  const fmt=d=>{ const o=dOf(d); return en?`${WD[o.getDay()]}, ${o.getMonth()+1}/${o.getDate()}`:`${o.getMonth()+1}/${o.getDate()}（${WD[o.getDay()].slice(1)}）`; };
+  const n0=b.items.length?1:0, num=i=>["①","②","③","④"][i+n0];
+  sec.innerHTML=`<p class="sKicker">Booking</p><h2>${escH(b.title||L("線上預約","Book online"))}</h2><p class="sBkLead">${L("選好日期和時段，留下聯絡方式就完成。我會再跟你確認。","Pick a date and time and leave your contact. I'll confirm with you.")}</p>
+<div class="sBk">${b.items.length?`<div><h3>① ${L("選項目","Choose")}</h3><div class="sBkItems" role="group">${b.items.map((it,i)=>`<button type="button" data-it="${i}" aria-pressed="${i===0}"><b>${escH(it.n)}</b>${it.d||it.p?`<span>${[it.d,it.p].filter(Boolean).map(escH).join(" · ")}</span>`:""}</button>`).join("")}</div></div>`:""}
+<div><h3>${num(0)} ${L("選日期","Date")}</h3><div class="sBkDays" role="group"></div></div>
+<div><h3>${num(1)} ${L("選時段","Time")}</h3><div class="sBkTimes" role="group"></div></div>
+<form class="sBkForm" novalidate><h3>${num(2)} ${L("你的資料","Your details")}</h3><div class="sBkRow"><input name="n" maxlength="80" autocomplete="name" placeholder="${L("你的名字","Your name")}" required><input name="c" maxlength="120" autocomplete="tel" placeholder="${L("手機、LINE 或 Email","Phone, LINE or email")}" required></div>${b.cap>1?`<label class="sBkRow"><span style="align-self:center">${L("人數","People")}</span><select name="k"></select></label>`:""}<textarea name="m" maxlength="500" placeholder="${L("想跟我說的事（選填）","Anything I should know? (optional)")}"></textarea><p class="sBkSum" hidden></p><button type="submit" class="sBkGo">${L("送出預約","Request booking")}</button><p class="sBkMsg" aria-live="polite"></p>${b.note?`<p class="sBkNote">${escH(b.note).replace(/\n/g,"<br>")}</p>`:""}</form></div>`;
+  const $d=sec.querySelector(".sBkDays"), $t=sec.querySelector(".sBkTimes"), f=sec.querySelector(".sBkForm"), msg=f.querySelector(".sBkMsg"), sum=f.querySelector(".sBkSum");
+  const draw=()=>{ if(!days.length){ $d.innerHTML=`<p class="sBkEmpty">${L("近期沒有開放的日期，請用下面的聯絡方式問我。","No open dates soon. Please contact me below.")}</p>`; $t.innerHTML=""; return; }
+    if(!S2.day||!dayOpen(S2.day)){ const d=days.find(d=>dayOpen(ymd(d))); S2.day=d?ymd(d):""; S2.time=""; }
+    $d.innerHTML=days.map(d=>{ const k=ymd(d), op=dayOpen(k), o=dOf(k); return `<button type="button" data-d="${k}" aria-pressed="${k===S2.day}" ${op?"":"disabled"} aria-label="${fmt(k)}${op?"":L("，已滿","—full")}"><b>${o.getMonth()+1}/${o.getDate()}</b><span>${k===ymd(today)?L("今天","Today"):WD[o.getDay()]}</span></button>`; }).join("");
+    if(!S2.day){ $t.innerHTML=`<p class="sBkEmpty">${L("這段時間都約滿了，請用下面的聯絡方式問我。","Fully booked for now. Please contact me below.")}</p>`; }
+    else { if(S2.time&&(past(S2.day,S2.time)||left(S2.day,S2.time)<=0)) S2.time=""; $t.innerHTML=b.times.map(t=>{ const l=left(S2.day,t), p=past(S2.day,t), ok=!p&&l>0; return `<button type="button" data-t="${t}" aria-pressed="${t===S2.time}" ${ok?"":"disabled"}><b>${t}</b>${p?"":(l<=0?`<span>${L("已滿","Full")}</span>`:(b.cap>1?`<span>${L("剩 "+l+" 位","")}${en?l+" left":""}</span>`:""))}</button>`; }).join(""); }
+    const k=f.elements.k; if(k){ const mx=S2.time?Math.max(1,left(S2.day,S2.time)):b.cap, cur=+k.value||1; k.innerHTML=Array.from({length:Math.min(mx,b.cap)},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join(""); k.value=String(Math.min(cur,mx)); }
+    const it=S2.item>=0?b.items[S2.item]:null; if(S2.day&&S2.time){ sum.hidden=false; sum.textContent=[fmt(S2.day)+" "+S2.time,it&&it.n].filter(Boolean).join(" · "); } else sum.hidden=true;
+    f.querySelector(".sBkGo").disabled=!(S2.day&&S2.time); };
+  sec.addEventListener("click",e=>{ const bt=e.target.closest("button"); if(!bt||bt.disabled) return;
+    if(bt.dataset.it!=null){ S2.item=+bt.dataset.it; sec.querySelectorAll("[data-it]").forEach(x=>x.setAttribute("aria-pressed",String(x===bt))); draw(); }
+    else if(bt.dataset.d){ S2.day=bt.dataset.d; S2.time=""; draw(); }
+    else if(bt.dataset.t){ S2.time=bt.dataset.t; draw(); msg.textContent=""; } });
+  const load=async()=>{ if(!v.id||!days.length) return; try{ const r=await rpc("shoot_booking_taken",{p_site:v.id,p_from:ymd(days[0]),p_to:ymd(days[days.length-1])}); S2.taken={}; (Array.isArray(r)?r:[]).forEach(o=>{ S2.taken[o.d+" "+o.t]=+o.c||0; }); draw(); }catch(e){} };
+  f.addEventListener("submit",async e=>{ e.preventDefault(); if(S2.busy) return; const nm=f.elements.n.value.trim(), ct=f.elements.c.value.trim();
+    if(!S2.day||!S2.time){ msg.textContent=L("請先選日期和時段。","Please pick a date and time."); return; }
+    if(!nm){ msg.textContent=L("請留下你的名字。","Please add your name."); f.elements.n.focus(); return; }
+    if(ct.length<3){ msg.textContent=L("請留下手機、LINE 或 Email，我才能跟你確認。","Please add a phone, LINE or email so I can confirm."); f.elements.c.focus(); return; }
+    if(!v.id){ msg.textContent=L("這是網站預覽。網站發布後，訪客按這裡就會真的送出預約。","This is a preview. Once your site is live, this sends a real booking."); return; }
+    S2.busy=true; const go=f.querySelector(".sBkGo"); go.disabled=true; msg.textContent=L("送出中…","Sending…");
+    const it=S2.item>=0?b.items[S2.item]:null;
+    try{ const r=await rpc("shoot_booking_add",{p_site:v.id,p_day:S2.day,p_time:S2.time,p_item:it?it.n:null,p_n:f.elements.k?+f.elements.k.value:1,p_name:nm,p_contact:ct,p_note:f.elements.m.value.trim()||null});
+      if(r&&r.ok){ const when=fmt(S2.day)+" "+S2.time; f.outerHTML=`<div class="sBkDone" role="status"><h3>${L("已收到你的預約","Booking received")}</h3><p>${escH([when,it&&it.n].filter(Boolean).join(" · "))}</p><p>${L("我會用你留的聯絡方式跟你確認，確認後才算預約成功。","I'll confirm with you using the contact you left.")}</p><button type="button">${L("再約一個時段","Book another time")}</button></div>`;
+        sec.querySelector(".sBkDone button").addEventListener("click",()=>{ const nx=bkSite(root,v,x); if(nx){ nx.dataset.pg=sec.dataset.pg||""; if(sec.classList.contains("pgOn")) nx.classList.add("pgOn","in"); sec.replaceWith(nx); } }); load(); return; }
+      const er=r&&r.err; msg.textContent=er==="full"?L("這個時段剛好約滿了，請換一個時段。","That time just filled up. Please pick another."):er==="dup"?L("你已經約過這個時段了。","You've already booked this time."):er==="closed"?L("這個時段目前沒有開放，請換一個。","That time isn't open. Please pick another."):er==="busy"?L("現在預約的人比較多，請稍後再試。","Lots of bookings right now. Please try again shortly."):er==="site"?L("這個網站目前暫停預約。","Bookings are paused on this site."):L("沒有送出，請稍後再試。","Not sent. Please try again.");
+      if(er==="full"||er==="closed") await load();
+    }catch(err){ msg.textContent=L("沒有送出，請檢查網路再試一次。","Not sent. Check your connection and try again."); }
+    S2.busy=false; go.disabled=!(S2.day&&S2.time); });
+  draw(); load(); return sec; }
+
+/* ---------- 公開網站：導覽（每個自訂頁一頁、作品依系列分頁、預約頁） ---------- */
+function lbNav(root,v,x){ const pages=root.classList.contains("pages"), en=root.dataset.lang==="en";
+  const blocks=[...root.querySelectorAll(".sBlock")], secs=[...root.querySelectorAll("#works .sSec")], split=pages&&!!x.secPages&&secs.length>1, book=root.querySelector("#book"), works=root.querySelector("#works");
+  if(pages){ blocks.forEach((n,i)=>n.dataset.pg="blk_"+i); if(split){ secs.forEach((n,i)=>n.dataset.pg="sec_"+i); if(works) works.dataset.pg="works"; } if(book) book.dataset.pg="book";
+    const ct=root.querySelector("#contact"); if(ct&&!ct.dataset.pg) ct.dataset.pg="contact"; }
+  blocks.forEach((n,i)=>{ if(!n.id) n.id="blk"+i; });
+  const nav=root.querySelector(".sLinks"); if(!nav) return; const out=[];
+  [...nav.querySelectorAll("a")].forEach(a=>{ const pg=a.dataset.pg||(a.getAttribute("href")||"").replace(/^#/,""), href=a.getAttribute("href")||"";
+    if(pg==="blocks"||/^blk/.test(pg)){ if(!out.some(o=>o.blk)) blocks.forEach((n,i)=>out.push({pg:pages?"blk_"+i:"blocks",href:"#"+n.id,t:((n.querySelector("h2")||{}).textContent||"").trim()||(en?"More":"更多"),blk:1})); return; }
+    if(pg==="works"&&split){ secs.forEach((n,i)=>out.push({pg:"sec_"+i,href:"#sec_"+i,t:((n.querySelector("h2")||{}).textContent||"").trim()})); return; }
+    if(pg==="book") return; out.push({pg,href,t:a.textContent}); });
+  if(pages&&root.querySelector("#contact")&&!out.some(o=>o.pg==="contact")) out.push({pg:"contact",href:"#contact",t:en?"Contact":"聯絡"});
+  if(book){ const bt=bkNorm(x.book), lab=(bt&&bt.title)||(en?"Book":"預約"); let at=out.findIndex(o=>o.pg==="offers"); at=at>=0?at+1:(()=>{ const c=out.findIndex(o=>o.pg==="contact"); return c>=0?c:out.length; })(); out.splice(at,0,{pg:"book",href:"#book",t:lab,mine:1}); }
+  const html=out.map(o=>`<a href="${escH(o.href)}" data-pg="${escH(o.pg)}"${o.mine?" data-noi18n":""}>${escH(o.t)}</a>`).join("");
+  nav.innerHTML=html; const f2=root.querySelector(".sF2"); if(f2) f2.innerHTML=html;
+  const nodes=()=>[...root.querySelectorAll("[data-pg]")].filter(n=>n.tagName!=="A");
+  const go=(k,smooth)=>{ if(pages){ if(k==="works"&&split) k="sec_0"; if(k!=="home"&&!nodes().some(n=>n.dataset.pg===k)) k="home";
+      nodes().forEach(n=>{ const on=n.dataset.pg===k||(split&&n===works&&/^sec_/.test(k)); n.classList.toggle("pgOn",on); if(on){ n.classList.add("in"); n.querySelectorAll(".rv2").forEach(e=>e.classList.add("in")); } });
+      root.querySelectorAll("a[data-pg]").forEach(a=>a.classList.toggle("on",a.dataset.pg===k));
+      try{ history.replaceState(null,"",k==="home"?location.pathname+location.search:"#"+k); }catch(e){} scrollTo({top:0,behavior:smooth?"smooth":"auto"}); }
+    else { const t=k==="home"?root.querySelector("#sTop"):k==="book"?book:k==="blocks"?null:root.querySelector("#"+CSS.escape(k)); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); } };
+  root.querySelectorAll(".sLinks a,.sF2 a").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); root.classList.remove("menuOn"); const s=root.querySelector(".sMenuB span"); if(s) s.textContent=en?"Menu":"選單";
+    if(!pages&&a.dataset.pg==="blocks"){ const t=root.querySelector(a.getAttribute("href")); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); return; } go(a.dataset.pg,true); }));
+  const nm=root.querySelector(".sName"); if(nm){ const c=nm.cloneNode(true); nm.replaceWith(c); c.addEventListener("click",e=>{ e.preventDefault(); go("home",true); }); }
+  const dn=root.querySelector(".sDown"); if(dn){ const c=dn.cloneNode(true); dn.replaceWith(c); c.addEventListener("click",e=>{ e.preventDefault(); go("works",true); }); }
+  if(pages){ const h=(location.hash||"").slice(1), ok=h&&(nodes().some(n=>n.dataset.pg===h)||(h==="works")); const cur=root.querySelector("a[data-pg].on"); go(ok?h:"home",false); }
+  window.lbGo=go; }
+
+/* ---------- 掛上 renderSite（最外層） ---------- */
+{ const _r=renderSite; renderSite=function(v){ const r=_r.apply(this,arguments); try{ const root=$("siteRoot"); if(!root) return r; const x=(v&&v.about&&v.about.ext&&typeof v.about.ext==="object")?v.about.ext:{};
+    document.querySelectorAll(".lmSnd").forEach(b=>b.remove());
+    if(!root.querySelector("#book")){ const sec=bkSite(root,v,x); if(sec){ const at=root.querySelector("#offers"), foot=root.querySelector(".sFoot"); const faq=root.querySelector("#faq"), ct=root.querySelector("#contact");
+        if(at) at.after(sec); else if(faq) faq.before(sec); else if(ct) ct.before(sec); else if(foot) foot.before(sec); else root.appendChild(sec); } }
+    lbNav(root,v,x);
+    if(v&&(v.style==="lumen"||x.look==="lumen")) lmApply(root,v,x); else root.classList.remove("th-lumen");
+  }catch(e){ console.warn(e); } return r; }; }
+
+/* ---------- 編輯頁：AE 光感 選項 ---------- */
+(function(){ const btnPlan=`<button type="button" data-th="lumen"><i class="pvSw lumen"><s></s><s></s><s></s></i><b data-noi18n><span class="L-zh">AE 光感</span><span class="L-en">AE Lumen</span></b><span data-noi18n><span class="L-zh">滿版的畫・光影・聲音，會動的網站</span><span class="L-en">Full-bleed art, light and sound — a site that moves</span></span></button>`;
+  const pt=$("planTh"); if(pt&&!pt.querySelector('[data-th="lumen"]')) pt.insertAdjacentHTML("beforeend",btnPlan);
+  const th=$("thPick"); if(th&&!th.querySelector('[data-th="lumen"]')){ th.insertAdjacentHTML("beforeend",`<button type="button" class="th" data-th="lumen"><i class="thSw lumen"><s></s></i><b data-noi18n><span class="L-zh">AE 光感</span><span class="L-en">AE Lumen</span></b><span data-noi18n><span class="L-zh">光影・聲音</span><span class="L-en">Light · sound</span></span></button>`);
+    th.querySelector('[data-th="lumen"]').addEventListener("click",()=>{ ABOUT.th="lumen"; aboutSave(); aboutFill(); }); th.style.gridTemplateColumns="repeat(2,minmax(0,1fr))"; }
+  if(typeof planVal==="function"){ const _pv=planVal; planVal=function(){ const o=_pv.apply(this,arguments); if(ABOUT.th==="lumen") o.th="lumen"; return o; }; }
+  if(typeof planPick==="function"){ const _pp=planPick; planPick=function(){ const r=_pp.apply(this,arguments); try{ const p=$("planPick"); if(p&&ABOUT.th==="lumen") p.innerHTML=p.innerHTML.replace("暗廳","AE 光感"); }catch(e){} return r; }; }
+})();
+
+/* ---------- 編輯頁：頁面、預約、光感設定 ---------- */
+(function(){ const anchor=$("sitePlan")||$("thPick"); if(!anchor) return;
+  const Z=(z,e)=>`<span data-noi18n><span class="L-zh">${z}</span><span class="L-en">${e}</span></span>`;
+  const wrap=document.createElement("div"); wrap.id="lbFx";
+  wrap.innerHTML=`<details class="lbEd" id="lbLmEd" hidden><summary>${Z("AE 光感設定","AE Lumen settings")}<small>${Z("光影、聲音、互動","Light, sound, interaction")}</small></summary><div class="lbEdB">
+  <label class="lbChk"><input type="checkbox" id="lbLmGlow">${Z("光跟著滑鼠／手指走","Light follows the cursor or finger")}</label>
+  <label class="lbChk"><input type="checkbox" id="lbLmSnd">${Z("背景聲音（訪客按「聲音」才會播）","Ambient sound (plays only when visitors tap “Sound”)")}</label>
+  <p class="note soft">${Z("顏色會自動從第一幅畫取出來。想換開場的畫，把那幅移到第一張。","Colors are taken from your first work. To change the opening art, move that work to first.")}</p></div></details>
+<details class="lbEd" id="lbPgEd"><summary>${Z("頁面","Pages")}<small>${Z("課程介紹、師資、價目…自己加","Add classes, team, prices…")}</small><b id="lbPgN"></b></summary><div class="lbEdB">
+  <p class="note soft">${Z("在「多頁」版面，每個頁面都是選單裡的一頁；在「單頁」版面，會依序排在網站上。","In multi-page layout each page gets its own menu item; in single-page layout they appear in order.")}</p>
+  <div id="lbPgL" class="lbEdB" style="padding:0"></div>
+  <div class="lbChips" id="lbPgQ" aria-label="快速新增"></div>
+  <button type="button" class="lbAdd" id="lbPgAdd">${Z("＋ 新增空白頁面","＋ Add a blank page")}</button>
+  <label class="lbChk"><input type="checkbox" id="lbSecPg">${Z("作品依系列分成不同頁（多頁版面）","Give each series its own page (multi-page layout)")}</label></div></details>
+<details class="lbEd" id="lbBkEd"><summary>${Z("線上預約","Online booking")}<small>${Z("課程、體驗、刺青時段","Classes, sessions, appointments")}</small><b id="lbBkN"></b></summary><div class="lbEdB">
+  <label class="lbChk"><input type="checkbox" id="lbBkOn">${Z("開啟線上預約（網站會多一個「預約」區塊）","Turn on booking (adds a Booking section)")}</label>
+  <div id="lbBkBody" class="lbEdB" style="padding:0">
+  <p class="lbLab">${Z("可以預約的項目（選填）","What people can book (optional)")}</p><div id="lbBkIt" class="lbEdB" style="padding:0"></div><button type="button" class="lbAdd" id="lbBkItAdd">${Z("＋ 新增項目","＋ Add item")}</button>
+  <p class="lbLab">${Z("每週開放哪幾天","Open days")}</p><div class="lbChips" id="lbBkWk"></div>
+  <p class="lbLab">${Z("可以預約的時段","Time slots")}</p><div class="lbChips" id="lbBkTm"></div>
+  <div class="lbInl"><input type="time" id="lbBkT" step="900" value="10:00" aria-label="時段"><button type="button" class="lbAdd" id="lbBkTAdd">${Z("加入時段","Add time")}</button></div>
+  <div class="lbInl"><label>${Z("每個時段可約","Spots per slot")}<select id="lbBkCap" style="width:auto"></select></label><label>${Z("開放","Open")}<select id="lbBkAh" style="width:auto"><option value="7">7</option><option value="14">14</option><option value="30">30</option><option value="60">60</option><option value="90">90</option></select>${Z("天內","days ahead")}</label></div>
+  <p class="lbLab">${Z("公休日（這天不開放預約）","Days off (closed for booking)")}</p><div class="lbChips" id="lbBkOff"></div>
+  <div class="lbInl"><input type="date" id="lbBkOffD" aria-label="公休日"><button type="button" class="lbAdd" id="lbBkOffAdd">${Z("加入公休日","Add day off")}</button></div>
+  <textarea id="lbBkNote" maxlength="300" placeholder="給預約的人的提醒，例如：請提前 10 分鐘到；要取消請提前一天說"></textarea>
+  <details class="aInq" id="lbBkLs"><summary>${Z("收到的預約","Bookings received")} <b id="lbBkN2"></b></summary><div id="lbBkL" class="note soft">打開就會讀取。</div></details>
+  </div></div></details>`;
+  anchor.after(wrap);
+  const bk=()=>{ const x=ext(); let b=x.book; if(!b||typeof b!=="object") b=x.book={on:false,items:[],days:[1,2,3,4,5,6],times:["10:00","14:00","19:00"],cap:1,ahead:30,off:[],note:""};
+    if(!Array.isArray(b.items)) b.items=[]; if(!Array.isArray(b.days)) b.days=[1,2,3,4,5,6]; if(!Array.isArray(b.times)) b.times=[]; if(!Array.isArray(b.off)) b.off=[];
+    b.items.forEach(it=>{ it.n=String(it.n||""); it.d=String(it.d||""); it.p=String(it.p||""); }); b.cap=Math.min(50,Math.max(1,parseInt(b.cap)||1)); b.ahead=Math.min(180,Math.max(1,parseInt(b.ahead)||30)); return b; };
+  const save=()=>{ aboutSave(); };
+  const WK=["日","一","二","三","四","五","六"], WKE=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const EN=UIEN;
+  /* 頁面 */
+  const QK=[["課程介紹","Classes","每週六上午 10:00 兒童班（5–12 歲）\n每週三晚上 7:00 成人班\n材料都準備好，帶自己來就好。"],["師資","Teachers","老師的經歷、專長、教學方式。"],["價目","Prices","項目｜價格\n例：一日體驗｜NT$900"],["交通位置","Location","地址、捷運站、停車資訊。"],["作品分類","Collections","介紹你的作品有哪些系列。"]];
+  function pgDraw(){ const x=ext(), B=Array.isArray(x.blocks)?x.blocks:(x.blocks=[]), L=$("lbPgL");
+    L.innerHTML=B.map((b,i)=>`<div class="lbPg"><div class="lbPgH"><input type="text" maxlength="30" data-pt="${i}" value="${escH(b.t||"")}" placeholder="${EN()?"Page title":"頁面標題"}" aria-label="頁面標題"><button type="button" class="lbIco" data-pm="${i}" data-d="-1" aria-label="往上" ${i?"":"disabled"}>↑</button><button type="button" class="lbIco" data-pm="${i}" data-d="1" aria-label="往下" ${i<B.length-1?"":"disabled"}>↓</button><button type="button" class="lbIco del" data-pd="${i}" aria-label="刪除">✕</button></div><textarea maxlength="2000" data-pc="${i}" placeholder="${EN()?"What goes on this page":"這一頁的內容，可以換行"}" aria-label="頁面內容">${escH(b.c||"")}</textarea></div>`).join("");
+    $("lbPgN").textContent=B.length?String(B.length):"";
+    $("lbPgQ").innerHTML=QK.filter(q=>!B.some(b=>b.t===q[0]||b.t===q[1])).map(q=>`<button type="button" data-q="${escH(q[0])}">＋ ${EN()?q[1]:q[0]}</button>`).join("");
+    $("lbSecPg").checked=!!x.secPages; }
+  $("lbPgL").addEventListener("input",e=>{ const t=e.target, x=ext(); if(t.dataset.pt!=null){ x.blocks[+t.dataset.pt].t=t.value.slice(0,30); save(); } else if(t.dataset.pc!=null){ x.blocks[+t.dataset.pc].c=t.value.slice(0,2000); save(); } });
+  $("lbPgL").addEventListener("click",e=>{ const bt=e.target.closest("button"); if(!bt) return; const x=ext(), B=x.blocks;
+    if(bt.dataset.pm!=null){ const i=+bt.dataset.pm, j=i+(+bt.dataset.d); if(j<0||j>=B.length) return; [B[i],B[j]]=[B[j],B[i]]; save(); pgDraw(); }
+    else if(bt.dataset.pd!=null){ const i=+bt.dataset.pd; if(bt.dataset.sure!=="1"){ bt.dataset.sure="1"; bt.textContent=EN()?"Sure?":"確定？"; bt.style.width="auto"; bt.style.padding="0 10px"; setTimeout(()=>{ if(bt.isConnected){ bt.dataset.sure=""; bt.textContent="✕"; bt.style.width=""; bt.style.padding=""; } },3500); return; } B.splice(i,1); save(); pgDraw(); } });
+  const addPg=(t,c)=>{ const x=ext(); x.blocks=Array.isArray(x.blocks)?x.blocks:[]; if(x.blocks.length>=30) return; x.blocks.push({t:t||"",c:c||""}); save(); pgDraw(); const ins=$("lbPgL").querySelectorAll("[data-pt]"); const last=ins[ins.length-1]; if(last){ (t?$("lbPgL").querySelectorAll("[data-pc]")[ins.length-1]:last).focus(); } };
+  $("lbPgAdd").addEventListener("click",()=>addPg("",""));
+  $("lbPgQ").addEventListener("click",e=>{ const bt=e.target.closest("[data-q]"); if(!bt) return; const q=QK.find(q=>q[0]===bt.dataset.q); if(q) addPg(EN()?q[1]:q[0],EN()?"":q[2]); });
+  $("lbSecPg").addEventListener("change",e=>{ const x=ext(); if(e.target.checked) x.secPages=true; else delete x.secPages; save(); });
+  /* 預約 */
+  function bkDraw(){ const x=ext(), b=x.book?bkNorm(x.book):null, on=!!(b&&b.on); $("lbBkOn").checked=on; $("lbBkBody").hidden=!on; if(!on) return; const B=bk();
+    $("lbBkIt").innerHTML=B.items.map((it,i)=>`<div class="lbBkIt"><div class="lbPgH"><input type="text" maxlength="40" data-in="${i}" value="${escH(it.n)}" placeholder="${EN()?"e.g. Trial class":"例如：一日體驗課"}" aria-label="項目名稱"><button type="button" class="lbIco del" data-id="${i}" aria-label="刪除">✕</button></div><div class="sBkRow" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" maxlength="40" data-idur="${i}" value="${escH(it.d)}" placeholder="${EN()?"Duration, e.g. 2 hours":"時間長度，例如：2 小時"}" aria-label="時間長度"><input type="text" maxlength="30" data-ip="${i}" value="${escH(it.p)}" placeholder="${EN()?"Price, e.g. NT$900":"價格，例如：NT$900"}" aria-label="價格"></div></div>`).join("");
+    $("lbBkWk").innerHTML=[1,2,3,4,5,6,0].map(d=>`<button type="button" data-wk="${d}" aria-pressed="${B.days.includes(d)}">${EN()?WKE[d]:"週"+WK[d]}</button>`).join("");
+    $("lbBkTm").innerHTML=B.times.length?B.times.map(t=>`<button type="button" class="x" data-tm="${t}" aria-label="移除 ${t}">${t}</button>`).join(""):`<span class="note soft">${EN()?"No time slots yet":"還沒有時段，加一個吧"}</span>`;
+    $("lbBkCap").innerHTML=Array.from({length:30},(_,i)=>`<option value="${i+1}">${i+1}${EN()?"":" 位"}</option>`).join(""); $("lbBkCap").value=String(B.cap);
+    const ah=$("lbBkAh"); if(![...ah.options].some(o=>o.value===String(B.ahead))) ah.insertAdjacentHTML("beforeend",`<option value="${B.ahead}">${B.ahead}</option>`); ah.value=String(B.ahead);
+    $("lbBkOff").innerHTML=B.off.map(d=>`<button type="button" class="x" data-off="${d}">${d.slice(5).replace("-","/")}</button>`).join("");
+    $("lbBkNote").value=B.note||""; $("lbBkNote").placeholder=EN()?"A note for people booking, e.g. please arrive 10 minutes early":"給預約的人的提醒，例如：請提前 10 分鐘到；要取消請提前一天說"; }
+  $("lbBkOn").addEventListener("change",e=>{ const B=bk(); B.on=e.target.checked; save(); bkDraw(); });
+  $("lbBkIt").addEventListener("input",e=>{ const t=e.target, B=bk(); const i=+(t.dataset.in??t.dataset.idur??t.dataset.ip); const it=B.items[i]; if(!it) return; if(t.dataset.in!=null) it.n=t.value; else if(t.dataset.idur!=null) it.d=t.value; else it.p=t.value; ext().book=B; save(); });
+  $("lbBkIt").addEventListener("click",e=>{ const bt=e.target.closest("[data-id]"); if(!bt) return; const B=bk(); B.items.splice(+bt.dataset.id,1); save(); bkDraw(); });
+  $("lbBkItAdd").addEventListener("click",()=>{ const x=ext(), B=bk(); B.items.push({n:"",d:"",p:""}); x.book=B; save(); bkDraw(); const ins=$("lbBkIt").querySelectorAll("[data-in]"); if(ins.length) ins[ins.length-1].focus(); });
+  $("lbBkWk").addEventListener("click",e=>{ const bt=e.target.closest("[data-wk]"); if(!bt) return; const B=bk(), d=+bt.dataset.wk; B.days=B.days.includes(d)?B.days.filter(x=>x!==d):[...B.days,d].sort(); save(); bkDraw(); });
+  $("lbBkTm").addEventListener("click",e=>{ const bt=e.target.closest("[data-tm]"); if(!bt) return; const B=bk(); B.times=B.times.filter(t=>t!==bt.dataset.tm); save(); bkDraw(); });
+  $("lbBkTAdd").addEventListener("click",()=>{ const v=$("lbBkT").value; if(!/^\d\d:\d\d$/.test(v)) return; const B=bk(); if(!B.times.includes(v)) B.times=[...B.times,v].sort(); save(); bkDraw(); });
+  $("lbBkCap").addEventListener("change",e=>{ const B=bk(); B.cap=+e.target.value||1; save(); });
+  $("lbBkAh").addEventListener("change",e=>{ const B=bk(); B.ahead=+e.target.value||30; save(); });
+  $("lbBkOffAdd").addEventListener("click",()=>{ const v=$("lbBkOffD").value; if(!/^\d{4}-\d\d-\d\d$/.test(v)) return; const B=bk(); if(!B.off.includes(v)) B.off=[...B.off,v].sort(); save(); bkDraw(); });
+  $("lbBkOff").addEventListener("click",e=>{ const bt=e.target.closest("[data-off]"); if(!bt) return; const B=bk(); B.off=B.off.filter(d=>d!==bt.dataset.off); save(); bkDraw(); });
+  $("lbBkNote").addEventListener("input",e=>{ const B=bk(); B.note=e.target.value.slice(0,300); save(); });
+  /* 收到的預約 */
+  async function bkList(){ const s=SITE.get(), L=$("lbBkL"); if(!s||!s.id){ L.textContent=EN()?"Once your site is live, bookings show up here.":"網站建立後，訪客的預約會出現在這裡。"; return; } L.textContent=EN()?"Loading…":"讀取中…";
+    try{ const r=await rpc("shoot_bookings_list",{p_id:s.id,p_key:s.key}); if(!r||!r.ok){ L.textContent=EN()?"Can't read bookings. Use the device you created the site on.":"讀不到，請確認這台裝置是建立網站的那台。"; return; }
+      $("lbBkN").textContent=""; $("lbBkN2").textContent="";
+      if(!r.list.length){ L.textContent=EN()?"No bookings yet.":"目前還沒有人預約。"; return; }
+      const td=ymd(new Date()); let last="", h="";
+      r.list.forEach(o=>{ if(o.d!==last){ last=o.d; const dd=dOf(o.d); h+=`<p class="lbBkD" data-noi18n>${dd.getMonth()+1}/${dd.getDate()}（${EN()?WKE[dd.getDay()]:"週"+WK[dd.getDay()]}）${o.d<td?(EN()?" · past":"・已過"):o.d===td?(EN()?" · today":"・今天"):""}</p>`; }
+        const c=String(o.contact||""), link=/@/.test(c)?`mailto:${c}`:/^[\d+\-\s()]{6,}$/.test(c)?`tel:${c.replace(/[^\d+]/g,"")}`:"";
+        h+=`<div class="lbBkR${o.st==="cancel"?" x":""}" data-noi18n><time>${escH(o.t)}</time><div class="lbBkW"><b>${escH(o.name)}</b>${o.n>1?(EN()?` · ${o.n} people`:`・${o.n} 位`):""}${o.item?`・${escH(o.item)}`:""}${o.seen?"":` <b style="color:#e3c27a">${EN()?"New":"新"}</b>`}<small>${link?`<a href="${escH(link)}">${escH(c)}</a>`:escH(c)}${o.note?`・${escH(o.note)}`:""}</small></div>${o.st==="cancel"?`<small>${EN()?"Cancelled":"已取消"}</small>`:(o.d>=td?`<button type="button" data-bc="${o.id}">${EN()?"Cancel":"取消"}</button>`:"<span></span>")}</div>`; });
+      L.innerHTML=`<div class="lbBkL">${h}</div><p class="note soft" style="margin-top:10px">${EN()?"Reach out using their contact to confirm. Cancelling frees the slot.":"請用對方留的聯絡方式跟他確認。取消後，這個時段會重新開放給別人約。"}</p>`;
+    }catch(err){ L.textContent=EN()?"Couldn't load. Try again later.":"讀取失敗，請稍後再試。"; } }
+  $("lbBkLs").addEventListener("toggle",()=>{ if($("lbBkLs").open) bkList(); });
+  $("lbBkL").addEventListener("click",async e=>{ const bt=e.target.closest("[data-bc]"); if(!bt) return; if(bt.dataset.sure!=="1"){ bt.dataset.sure="1"; bt.textContent=EN()?"Cancel it?":"確定取消？"; setTimeout(()=>{ if(bt.isConnected){ bt.dataset.sure=""; bt.textContent=EN()?"Cancel":"取消"; } },4000); return; }
+    const s=SITE.get(); bt.disabled=true; try{ const r=await rpc("shoot_booking_cancel",{p_id:s.id,p_key:s.key,p_bid:+bt.dataset.bc}); if(r&&r.ok) bkList(); else bt.textContent=EN()?"Failed":"沒有成功"; }catch(err){ bt.textContent=EN()?"Failed":"沒有成功"; } });
+  async function bkBadge(){ const s=SITE.get(); if(!s||!s.id) return; try{ const n=await rpc("shoot_bookings_new",{p_id:s.id,p_key:s.key}); const t=(+n>0)?(EN()?`${n} new`:`${n} 筆新的`):""; $("lbBkN").textContent=t; $("lbBkN2").textContent=t; }catch(e){} }
+  /* 光感設定 */
+  function lmDraw(){ const x=ext(), L=x.lumen&&typeof x.lumen==="object"?x.lumen:{}; $("lbLmEd").hidden=ABOUT.th!=="lumen"; $("lbLmGlow").checked=L.glow!==false; $("lbLmSnd").checked=L.snd!==false; }
+  const lmSet=(k,v)=>{ const x=ext(); x.lumen=Object.assign({},x.lumen||{}); if(v) delete x.lumen[k]; else x.lumen[k]=false; if(!Object.keys(x.lumen).length) delete x.lumen; save(); };
+  $("lbLmGlow").addEventListener("change",e=>lmSet("glow",e.target.checked)); $("lbLmSnd").addEventListener("change",e=>lmSet("snd",e.target.checked));
+  const drawAll=()=>{ try{ pgDraw(); bkDraw(); lmDraw(); }catch(e){ console.warn(e); } };
+  window.lbFxDraw=drawAll; drawAll(); bkBadge();
+  const _af=aboutFill; aboutFill=function(){ const r=_af.apply(this,arguments); drawAll(); return r; };
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#aeLangBtn,.langBtn,[aria-label='Switch to English'],[aria-label='切換成中文']")) setTimeout(drawAll,50); });
+})();
+
+/* 重新上傳設定檔時，保留預約、光感、系列分頁、品牌、網域、語言等設定（原本會被清掉） */
+(function(){ if(typeof tplApply!=="function") return; const _ta=tplApply; tplApply=function(text){ const o=ABOUT.ext||{}, keep={}; ["book","lumen","secPages","look","brand","domain","lang","langSet","frame","detail"].forEach(k=>{ if(o[k]!=null) keep[k]=o[k]; });
+  const r=_ta.apply(this,arguments); ABOUT.ext=Object.assign({},ABOUT.ext||{},keep); aboutSave(); try{ if(window.lbFxDraw) window.lbFxDraw(); }catch(e){} return r; }; })();
+})();
+
+/* 發布前補基本資料

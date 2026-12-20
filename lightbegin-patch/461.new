@@ -1,0 +1,174 @@
+/* 12/20 461：模板問題 15 項（示範站審查）＋網站文字客人自己改
+   ① 公開網站的語言跟著網站走，不再因為訪客是英文瀏覽器就把中文站切成英文
+   ② 新增「畫室・教室」類型；開場小標、按鈕、作品數量、區塊標題、選單用語依類型換，客人可自己改
+   ③ 區塊小英文字改成金色細線（中文站）；中文不再假斜體
+   ④「詢問這件作品」：非賣品／已售出／有購買連結不顯示，可整站關掉或改字；畫室預設不顯示
+   ⑤ 方案卡有行動按鈕（報名／預約／購買）；商品購買鈕變主按鈕；作品說明顯示在卡片上
+   ⑥ 短的文字區塊並排；多頁版面的文字頁配一幅畫；開場圖可另選或用局部特寫
+   ⑦ 大圖檢視訪客模式唯讀；網頁標題、分享標題用站名；畫室聯絡表單多「孩子年齡、想上的班」 */
+(function(){ if(window.__LB461) return; window.__LB461=1;
+const PUB=()=>{ try{ return !!(S&&S.viewing)&&!document.getElementById("pvBar"); }catch(e){ return false; } };
+const CJK=/[\u3400-\u9fff]/;
+/* ---------- 類型：畫室・教室 ---------- */
+try{ SITE_TPLS.studio={n:"畫室・教室",kick:"Art Studio",works:"作品欣賞",unit:"件作品",offers:"課程與費用",offNav:"課程",cv:"畫室歷程",buy:"報名",buyL:"報名這堂課",order:["works","offers","about","blocks","faq","contact","cv"]};
+  TPL_TXT.studio={t:"我的畫室",te:"My Studio",go:"看作品與課程",goe:"See works & classes"}; DEF_T.add("我的畫室"); DEF_T.add("My Studio");
+  SITE_TPLS.shop.offers="商品方案"; SITE_TPLS.shop.offNav="方案";
+  const sel=$("aTpl"); if(sel&&!sel.querySelector('option[value="studio"]')){ const o=document.createElement("option"); o.value="studio"; o.textContent="畫室・教室"; const c=sel.querySelector('option[value="photo"]'); if(c) c.before(o); else sel.appendChild(o); if(window.sitePlanDraw) sitePlanDraw(); }
+}catch(e){ console.warn(e); }
+const KICK={art:["作品集","Portfolio"],photo:["攝影作品","Photography"],shop:["選物","Shop"],studio:["畫室","Art Studio"],nail:["工作室","Studio"],book:["書店","Bookshop"],cafe:["咖啡館","Café"]};
+const OFFH={studio:["課程與費用","Classes & fees"],shop:["商品方案","Products"]};
+const OFFBTN={art:["了解更多","Learn more"],photo:["預約","Book"],shop:["前往購買","Buy now"],studio:["我要報名","Sign up"],nail:["預約","Book"],book:["了解更多","Learn more"],cafe:["了解更多","Learn more"]};
+const NAVL={studio:{works:"作品欣賞",offers:"課程",about:"關於畫室",faq:"常見問題",contact:"聯絡我們"},shop:{works:"商品",offers:"方案",about:"關於小店",faq:"常見問題",contact:"聯絡"},art:{faq:"常見問題"},photo:{faq:"常見問題"},nail:{faq:"常見問題"},book:{faq:"常見問題"},cafe:{faq:"常見問題"}};
+const ext0=v=>(v&&v.about&&v.about.ext&&typeof v.about.ext==="object")?v.about.ext:{};
+
+/* ---------- 樣式 ---------- */
+(function(){ const st=document.createElement("style"); st.id="lb461Css"; st.textContent=`
+.site{font-synthesis-style:none}
+.site:not([data-lang=en]) .sWall p,.site:not([data-lang=en]) .sOffP,.site:not([data-lang=en]) .sCv li b{font-style:normal}
+.site .sOffP{font:500 17px/1.4 "Cormorant Garamond","Noto Serif TC",serif;letter-spacing:.06em;color:var(--ink)}
+.site .sKickL{display:block;width:34px;height:1px;margin:0 0 22px;padding:0;background:linear-gradient(90deg,var(--acc),transparent);font-size:0;opacity:.85}
+.site .sContact .sKickL,.site .sWall .sKickL{margin-left:auto;margin-right:auto;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.site .sPiece .sNote{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:24em;margin:2px auto 0;font-size:13px;line-height:1.8;letter-spacing:.04em;color:var(--mute);text-align:center}
+.site .sPiece a.sBuyMain{display:inline-flex;align-items:center;gap:.4em;margin-top:12px;padding:11px 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg)!important;font:600 13.5px/1.2 "Noto Serif TC",serif;letter-spacing:.12em;text-decoration:none;transition:opacity .3s,transform .3s}
+.site .sPiece a.sBuyMain:hover{opacity:.86;transform:translateY(-1px)}
+.site .sOffF{flex-wrap:wrap;align-items:flex-end}
+.site .sOffGo{display:inline-flex;align-items:center;gap:.5em;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink)!important;font:600 13.5px/1.2 "Noto Serif TC",serif;letter-spacing:.12em;text-decoration:none;cursor:pointer;transition:background .35s,color .35s}
+.site .sOffGo:hover,.site .sOffGo:focus-visible{background:var(--ink);color:var(--bg)!important}
+.site .sOffGo::after{content:"→";font-family:system-ui,sans-serif;font-weight:400}
+.site .sBlkRow{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:clamp(28px,5vw,80px);padding:clamp(70px,12vh,130px) clamp(20px,9vw,160px);border-top:1px solid var(--line)}
+.site .sBlkRow>.sBlock{padding:0!important;border:0!important}
+.site .sBlkRow>.sBlock h2{font-size:clamp(19px,1.9vw,24px)!important;margin-bottom:18px!important}
+.site .sBlkRow>.sBlock .sKickL{margin-bottom:16px}
+@media(max-width:760px){.site .sBlkRow{grid-template-columns:1fr;gap:56px;padding:64px 24px}}
+.site.pages .sBlock.sBlkArt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:clamp(36px,6vw,110px);align-items:center;min-height:70svh}
+.site .sBlkArt figure{margin:0;grid-column:2;grid-row:1/span 9;align-self:center}
+.site .sBlkArt figure img{display:block;width:100%;max-height:72svh;object-fit:cover;box-shadow:0 30px 60px rgba(0,0,0,.28)}
+.site .sBlkArt>:not(figure){grid-column:1}
+@media(max-width:760px){.site.pages .sBlock.sBlkArt{grid-template-columns:1fr;min-height:0}.site .sBlkArt figure{grid-column:1;grid-row:auto;order:-1}.site .sBlkArt>:not(figure){grid-column:1}}
+.site .sHeroDet{width:min(100%,460px);aspect-ratio:4/5;background:#111 50% 42%/250% auto no-repeat}
+.site.th-lumen.heroDetail .lmBg img{width:190%;height:190%;max-width:none;margin:-34% 0 0 -45%}
+.site.lux2 .sHero::before{-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
+.site.th-blanc .sInq button,.site.th-atelier .sInq button{background:#1d1a15;color:#f6f0e3;font-weight:600;letter-spacing:.12em;padding:14px 34px}
+.site .sInqRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.site .sInqRow{grid-template-columns:1fr}}
+.site .sInq select{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:4px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+@media(max-width:640px){.site:not(.th-lumen) .sHeroArt .sBig{width:auto;max-width:min(100%,360px)}.site:not(.th-lumen) .sHeroArt .sBig img{max-height:48svh;width:auto;max-width:100%;margin:0 auto}}
+#lb.lbRo #lbName{border:0!important;background:none!important;box-shadow:none!important;pointer-events:none;caret-color:transparent;text-align:center}
+#lb.lbRo #lbName.lbNoT{visibility:hidden}
+`; document.head.appendChild(st); })();
+
+/* ---------- 公開網站的語言：沒設定就看網站內容，不看訪客瀏覽器 ---------- */
+{ const _r=renderSite; renderSite=function(v){ try{ if(PUB()&&v&&v.about){ const x=v.about.ext=(v.about.ext&&typeof v.about.ext==="object")?v.about.ext:{};
+      if(!x.lang&&!x.langSet){ const txt=[v.title,v.artist,v.about.bio,v.about.tag,v.about.stmt].join(" "); if(!CJK.test(txt)&&/[a-z]{3}/i.test(txt)) x.lang="en"; x.langSet=1; } } }catch(e){}
+  const r=_r.apply(this,arguments); try{ lbPolish(v); }catch(e){ console.warn(e); } return r; }; }
+
+function lbPolish(v){ const root=$("siteRoot"); if(!root) return; const x=ext0(v), ZH=root.dataset.lang!=="en", L=(z,e)=>ZH?z:e;
+  const tk=SITE_TPLS[x.tpl]?x.tpl:(root.dataset.tpl||"art"), T=SITE_TPLS[tk]||SITE_TPLS.art, TT=(x.ttl&&typeof x.ttl==="object")?x.ttl:{};
+  const noi=el=>el&&el.setAttribute("data-noi18n","");
+  /* 開場：小標、按鈕、作品數量 */
+  const k1=root.querySelector(".sHeroTxt .sKicker span"); if(k1){ noi(k1); const exT=!!root.querySelector(".sExTitle"); const d=tk==="art"&&exT?["個展","Solo Exhibition"]:(KICK[tk]||KICK.art);
+    const cu=String(x.kick||"").trim(); if(cu==="-"){ k1.hidden=true; const i=k1.nextElementSibling; if(i&&i.tagName==="I") i.hidden=true; } else k1.textContent=cu||L(d[0],d[1]); }
+  const dn=root.querySelector(".sDown"); if(dn&&String(x.go||"").trim()){ noi(dn); dn.textContent=String(x.go).trim().slice(0,20)+" ↓"; }
+  const mt=root.querySelector(".sHeroTxt .sMeta"); if(mt){ const show=x.meta===true||(x.meta!==false&&(tk==="art"||tk==="photo")); mt.hidden=!show; }
+  /* 區塊標題 */
+  const wh=root.querySelectorAll("#works .sSecHd h2"); if(wh.length===1&&String(TT.works||"").trim()){ noi(wh[0]); wh[0].textContent=String(TT.works).trim(); }
+  const oh=root.querySelector("#offers h2"); if(oh){ const c=String(TT.offers||"").trim(); if(c){ noi(oh); oh.textContent=c; } else if(OFFH[tk]){ noi(oh); oh.textContent=L(OFFH[tk][0],OFFH[tk][1]); } }
+  /* 區塊小字：中文站改成金色細線；英文站自訂區塊、預約不放隨機小字 */
+  root.querySelectorAll(".sX>.sKicker,.sAbout .sKicker,.sContact>.sKicker").forEach(k=>{ const blk=k.closest(".sBlock,.sBook"); if(ZH||blk){ k.textContent=""; k.classList.add("sKickL"); k.setAttribute("aria-hidden","true"); } });
+  if(!ZH){ const ok=root.querySelector("#offers>.sKicker"); if(ok&&OFFH[tk]){ noi(ok); ok.textContent=tk==="studio"?"Classes":"Shop"; } }
+  /* 選單用語 */
+  if(ZH){ const M=Object.assign({},NAVL[tk]||{}); if(String(TT.works||"").trim()) M.works=String(TT.works).trim().slice(0,8); if(String(TT.offers||"").trim()) M.offers=String(TT.offers).trim().slice(0,8);
+    root.querySelectorAll(".sLinks a[data-pg],.sF2 a[data-pg]").forEach(a=>{ const t=M[a.dataset.pg]; if(t){ noi(a); a.textContent=t; } }); }
+  /* 作品：說明、詢問鈕、購買鈕 */
+  const groups=[]; (S.works||[]).forEach(w=>{ const k=w.sec||"作品"; let g=groups.find(q=>q.k===k); if(!g){ g={k,list:[]}; groups.push(g); } g.list.push(w); });
+  const askOff=x.ask===false||(x.ask!==true&&tk==="studio"), askT=String(x.askT||"").trim().slice(0,16);
+  root.querySelectorAll(".sPiece").forEach(pc=>{ const g=groups[+pc.dataset.g], w=g&&g.list[+pc.dataset.i]; const fc=pc.querySelector("figcaption");
+    const ask=pc.querySelector(".sAsk"); if(ask){ if(askOff||!w||w.st==="nfs"||w.st==="sold"||w.buy) ask.remove(); else if(askT) ask.textContent=askT; }
+    if(w&&w.note&&fc&&!fc.querySelector(".sNote")){ const n=document.createElement("span"); n.className="sNote"; n.textContent=String(w.note); const t=fc.querySelector(".sTitle"); if(t) t.after(n); else fc.prepend(n); }
+    const b=fc&&fc.querySelector("a.sBuy:not(.sWp)"); if(b){ b.classList.add("sBuyMain"); if(tk==="shop") b.textContent=b.textContent.replace(/^(購買)・/,"$1 "); } });
+  /* 方案卡：每張都有行動按鈕 */
+  const offs=Array.isArray(x.offers)?x.offers:[]; const OB=OFFBTN[tk]||OFFBTN.art;
+  root.querySelectorAll("#offers .sOff").forEach((card,i)=>{ const o=offs[i]||{}, nm=String(o.n||((card.querySelector("h3")||{}).textContent)||"").trim(), f=card.querySelector(".sOffF"); if(!f) return;
+    const a=f.querySelector("a.sBuy"); if(a){ a.classList.remove("sBuy"); a.classList.add("sOffGo"); noi(a); a.textContent=L(OB[0],OB[1]); return; }
+    if(f.querySelector(".sOffGo")) return; const book=root.querySelector("#book"), form=root.querySelector(".sInq"); if(!book&&!form) return;
+    const bt=document.createElement("button"); bt.type="button"; bt.className="sOffGo"; noi(bt);
+    bt.textContent=book?(tk==="studio"?L("預約","Book"):L("預約","Book")):(tk==="studio"?L("我要報名","Sign up"):tk==="shop"?L("詢問購買","Ask to buy"):L("詢問","Ask"));
+    bt.addEventListener("click",()=>{ if(book){ if(window.lbGo&&root.classList.contains("pages")) lbGo("book",true); else book.scrollIntoView({behavior:"smooth",block:"start"});
+        setTimeout(()=>{ const it=[...book.querySelectorAll("[data-it]")].find(b=>((b.querySelector("b")||{}).textContent||"").trim()===nm); if(it) it.click(); },350); return; }
+      if(window.lbGo&&root.classList.contains("pages")) lbGo("contact",true); form.scrollIntoView({behavior:"smooth",block:"center"});
+      const ta=form.querySelector("textarea"); if(ta&&(!ta.value.trim()||ta.value===ta.dataset.auto)) ta.dataset.auto=ta.value=tk==="studio"?L(`你好，我想報名《${nm}》。`,`Hi, I'd like to sign up for “${nm}”.`):L(`你好，想詢問《${nm}》。`,`Hi, I'd like to ask about “${nm}”.`);
+      const cs=form.querySelector("select[name=cls]"); if(cs&&[...cs.options].some(op=>op.value===nm)) cs.value=nm;
+      setTimeout(()=>{ try{ (form.querySelector("input[name=n]")||ta).focus({preventScroll:true}); }catch(e){} },600); });
+    f.appendChild(bt); });
+  /* 畫室聯絡表單：孩子年齡、想上的班 */
+  const fm=root.querySelector(".sInq"); if(fm&&tk==="studio"&&!fm.querySelector(".sInqRow")){ const ta=fm.querySelector("textarea");
+    const row=document.createElement("div"); row.className="sInqRow"; noi(row);
+    row.innerHTML=`<input name="age" maxlength="20" placeholder="${L("孩子年齡（選填）","Child's age (optional)")}"><select name="cls"><option value="">${L("想上的班（選填）","Class (optional)")}</option>${offs.filter(o=>o&&o.n).map(o=>`<option value="${escH(o.n)}">${escH(o.n)}</option>`).join("")}</select>`;
+    if(ta){ ta.before(row); ta.placeholder=L("想問的事，例如：想先預約試上的時間","Your question, e.g. when you'd like a trial class"); noi(ta); }
+    fm.addEventListener("submit",()=>{ const a=fm.elements.age, c=fm.elements.cls, pre=[c&&c.value&&L(`想上的班：${c.value}`,`Class: ${c.value}`),a&&a.value.trim()&&L(`孩子年齡：${a.value.trim()}`,`Child's age: ${a.value.trim()}`)].filter(Boolean).join(L("；","; "));
+      if(pre&&fm.elements.m&&fm.elements.m.value.indexOf(pre)<0) fm.elements.m.value=`【${pre}】\n`+fm.elements.m.value; },true); }
+  /* 文字區塊：單頁時短的並排；多頁時一頁配一幅畫 */
+  const pages=root.classList.contains("pages"), W=(S.works||[]).filter(w=>w&&w.url);
+  const blks=[...root.querySelectorAll(".sBlock")]; const txtLen=b=>((b.querySelector("p:not(.sKicker)")||{}).textContent||"").length;
+  if(!pages&&!root.querySelector(".sBlkRow")){ let run=[]; const flush=()=>{ if(run.length>=2){ const row=document.createElement("div"); row.className="sBlkRow rv2"; row.style.setProperty("--n",Math.min(3,run.length)); run[0].before(row); run.forEach(b=>{ row.appendChild(b); b.classList.add("in"); }); } run=[]; };
+    blks.forEach(b=>{ const short=txtLen(b)<=170; if(short&&(!run.length||run[run.length-1].nextElementSibling===b)) run.push(b); else { flush(); if(short) run.push(b); } }); flush();
+    root.querySelectorAll(".sBlkRow").forEach(r=>{ if(r.classList.contains("in")) return; if(matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window)) r.classList.add("in"); else { const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ r.classList.add("in"); io.disconnect(); } }),{threshold:.08}); io.observe(r); } }); }
+  if(pages&&W.length>1) blks.forEach((b,i)=>{ if(b.querySelector(".sBlkFig")||txtLen(b)>700) return; const w=W[(i*3+2)%W.length]; b.classList.add("sBlkArt"); b.insertAdjacentHTML("beforeend",`<figure class="sBlkFig" aria-hidden="true"><img loading="lazy" src="${escH(w.url)}" alt=""></figure>`); });
+  /* 開場圖：另選一幅，或第一幅的局部特寫 */
+  const hi=x.hero, hImg=root.querySelector(".sHeroArt img"); root.classList.toggle("heroDetail",hi==="d");
+  if(hImg&&/^\d+$/.test(String(hi))&&W[+hi]&&+hi>0){ const w=W[+hi]; hImg.src=w.url; hImg.alt=w.title||""; const h=root.querySelector(".sHero"); if(h) h.style.setProperty("--heroBg",`url("${w.url}")`); const lb=root.querySelector(".lmBg img"); if(lb){ lb.src=w.url; if(window.lbPalette) lbPalette(w.url,root); } }
+  if(hi==="d"&&hImg&&!root.classList.contains("th-lumen")){ const fr=hImg.closest(".sFr"); if(fr&&!fr.querySelector(".sHeroDet")){ hImg.hidden=true; fr.insertAdjacentHTML("beforeend",`<div class="sHeroDet" role="img" aria-label="${escH(hImg.alt||"")}" style="background-image:url('${escH(hImg.src)}')"></div>`); } }
+  /* 網頁標題與分享標題用站名 */
+  if(PUB()){ const nm=(((tk!=="art")?(v.title||v.artist):(v.artist||v.title))||"").trim(), tag=String((v.about||{}).tag||"").split(/[｜|]/)[0].trim(); const t=nm?(tag&&tag.length<=24?`${nm}｜${tag}`:nm):document.title; document.title=t;
+    const meta=(p,c)=>{ let m=document.querySelector(`meta[property="${p}"],meta[name="${p}"]`); if(!m){ m=document.createElement("meta"); m.setAttribute(p.startsWith("og:")?"property":"name",p); document.head.appendChild(m); } m.setAttribute("content",c); };
+    meta("og:title",t); meta("twitter:title",t); const bio=String((v.about||{}).bio||"").replace(/\s+/g," ").trim().slice(0,140); if(bio){ meta("description",bio); meta("og:description",bio); } }
+}
+window.lbPolish=lbPolish;
+
+/* ---------- 大圖檢視：訪客模式作品名稱不是輸入框 ---------- */
+if(typeof drawLb==="function"){ const _d=drawLb; drawLb=function(){ const r=_d.apply(this,arguments); try{ const ro=!!(LB&&LB.ro), n=$("lbName"); $("lb").classList.toggle("lbRo",ro); if(n){ n.classList.toggle("lbNoT",ro&&!n.value.trim()); n.tabIndex=ro?-1:0; } }catch(e){} return r; }; }
+
+/* ---------- 編輯頁：網站文字 ---------- */
+(function(){ const fx=$("lbFx"); if(!fx) return; const Z=(z,e)=>`<span data-noi18n><span class="L-zh">${z}</span><span class="L-en">${e}</span></span>`, EN=()=>!!(window.aeI18n&&aeI18n.lang&&aeI18n.lang()==="en");
+  const d=document.createElement("details"); d.className="lbEd"; d.id="lbTxEd";
+  d.innerHTML=`<summary>${Z("網站文字","Site wording")}<small>${Z("開場小標、按鈕、區塊標題、開場圖","Opening line, button, section titles, opening art")}</small></summary><div class="lbEdB">
+  <p class="lbLab">${Z("開場小標（空白＝依網站類型；填「-」＝不顯示）","Small line above the name (blank = by site type; “-” = hide)")}</p><input type="text" id="lbTxKick" maxlength="30">
+  <p class="lbLab">${Z("開場按鈕的字","Opening button text")}</p><input type="text" id="lbTxGo" maxlength="20">
+  <label class="lbChk"><input type="checkbox" id="lbTxMeta">${Z("開場顯示作品數量","Show number of works")}</label>
+  <p class="lbLab">${Z("開場圖","Opening art")}</p><select id="lbTxHero"></select>
+  <p class="lbLab">${Z("作品區標題（空白＝依網站類型）","Works section title (blank = by site type)")}</p><input type="text" id="lbTxWorks" maxlength="20">
+  <p class="lbLab">${Z("服務／課程區標題","Services / classes title")}</p><input type="text" id="lbTxOff" maxlength="20">
+  <label class="lbChk"><input type="checkbox" id="lbTxAsk">${Z("作品下方顯示「詢問」按鈕（非賣品、已售出、有購買連結的不會顯示）","Show an “Ask” button under works (hidden for not-for-sale, sold, or works with a buy link)")}</label>
+  <input type="text" id="lbTxAskT" maxlength="16">
+  </div>`;
+  const after=$("lbPgEd"); if(after) after.after(d); else fx.appendChild(d);
+  const ext=()=>{ if(!ABOUT.ext||typeof ABOUT.ext!=="object") ABOUT.ext={}; return ABOUT.ext; };
+  const tkOf=()=>{ try{ return siteTplKey(ext()); }catch(e){ return "art"; } };
+  const draw=()=>{ const x=ext(), tk=tkOf(), T=SITE_TPLS[tk]||SITE_TPLS.art, P=TPL_TXT[tk]||TPL_TXT.art, en=EN(), K=KICK[tk]||KICK.art, TT=x.ttl||{};
+    $("lbTxKick").value=x.kick||""; $("lbTxKick").placeholder=en?K[1]:K[0];
+    $("lbTxGo").value=x.go||""; $("lbTxGo").placeholder=en?P.goe:P.go;
+    $("lbTxMeta").checked=x.meta===true||(x.meta!==false&&(tk==="art"||tk==="photo"));
+    $("lbTxWorks").value=TT.works||""; $("lbTxWorks").placeholder=T.works; $("lbTxOff").value=TT.offers||""; $("lbTxOff").placeholder=(OFFH[tk]||[T.offers])[0];
+    $("lbTxAsk").checked=!(x.ask===false||(x.ask!==true&&tk==="studio")); $("lbTxAskT").value=x.askT||""; $("lbTxAskT").placeholder=en?"Button text, e.g. Ask about this work":"按鈕的字，例如：詢問這件作品"; $("lbTxAskT").hidden=!$("lbTxAsk").checked;
+    let ws=[]; try{ ws=S.works.filter(inShow); }catch(e){}
+    $("lbTxHero").innerHTML=`<option value="">${en?"First work (default)":"第一幅作品（預設）"}</option><option value="d">${en?"Close-up of the first work":"第一幅的局部特寫"}</option>`+ws.slice(1,60).map((w,i)=>`<option value="${i+1}">${en?"Work":"第"} ${i+2}${en?"":" 幅"}${w.title?`：${escH(String(w.title).slice(0,24))}`:""}</option>`).join("");
+    $("lbTxHero").value=x.hero!=null&&[...$("lbTxHero").options].some(o=>o.value===String(x.hero))?String(x.hero):""; };
+  const set=(k,val)=>{ const x=ext(); if(val===""||val==null) delete x[k]; else x[k]=val; aboutSave(); };
+  const setT=(k,val)=>{ const x=ext(), t=Object.assign({},x.ttl||{}); if(val) t[k]=val; else delete t[k]; if(Object.keys(t).length) x.ttl=t; else delete x.ttl; aboutSave(); };
+  $("lbTxKick").addEventListener("input",e=>set("kick",e.target.value.trim().slice(0,30)));
+  $("lbTxGo").addEventListener("input",e=>set("go",e.target.value.trim().slice(0,20)));
+  $("lbTxMeta").addEventListener("change",e=>{ const tk=tkOf(), def=tk==="art"||tk==="photo"; set("meta",e.target.checked===def?"":e.target.checked); });
+  $("lbTxHero").addEventListener("change",e=>{ const v=e.target.value; set("hero",v===""?"":(v==="d"?"d":+v)); });
+  $("lbTxWorks").addEventListener("input",e=>setT("works",e.target.value.trim().slice(0,20)));
+  $("lbTxOff").addEventListener("input",e=>setT("offers",e.target.value.trim().slice(0,20)));
+  $("lbTxAsk").addEventListener("change",e=>{ const def=tkOf()!=="studio"; set("ask",e.target.checked===def?"":e.target.checked); $("lbTxAskT").hidden=!e.target.checked; });
+  $("lbTxAskT").addEventListener("input",e=>set("askT",e.target.value.trim().slice(0,16)));
+  d.addEventListener("toggle",()=>{ if(d.open) draw(); });
+  const _af=aboutFill; aboutFill=function(){ const r=_af.apply(this,arguments); try{ draw(); }catch(e){} return r; }; try{ draw(); }catch(e){}
+  const sel=$("aTpl"); if(sel) sel.addEventListener("change",()=>setTimeout(()=>{ try{ draw(); }catch(e){} },0));
+})();
+/* 重新上傳設定檔時保留這些設定 */
+(function(){ if(typeof tplApply!=="function") return; const _ta=tplApply; tplApply=function(text){ const o=ABOUT.ext||{}, keep={}; ["kick","go","meta","hero","ttl","ask","askT","wall","tvw"].forEach(k=>{ if(o[k]!=null) keep[k]=o[k]; });
+  const r=_ta.apply(this,arguments); ABOUT.ext=Object.assign({},ABOUT.ext||{},keep); aboutSave(); return r; }; })();
+})();
+
+/* 發布前補基本資料

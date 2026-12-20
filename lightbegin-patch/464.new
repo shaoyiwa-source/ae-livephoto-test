@@ -1,0 +1,140 @@
+/* 12/20 464：AE 光感的三種質感（客人在「AE 光感設定」裡選）
+   黑曜石（深）：火山玻璃般的黑，方塊有拋光的邊光，滑過時一道反光跟著走，名字下方有淡淡倒影
+   金映沙（淺）：暖沙與手工紙的顆粒，方塊角落一小片金箔，開場有幾粒金沙在光裡閃
+   晨光水晶（淺）：霧面水晶玻璃，方塊滑過時折射出畫裡的彩虹光點 */
+(function(){ if(window.__LB464) return; window.__LB464=1;
+const NOISE="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+const SK=["obs","sand","prism"];
+(function(){ const st=document.createElement("style"); st.id="lb464Css"; st.textContent=`
+/* ===== 共用：方塊上的反光跟著指標走 ===== */
+.site[class*=" sk-"] .skCard{position:relative;isolation:isolate}
+.site[class*=" sk-"] .skCard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .6s cubic-bezier(.22,.61,.36,1)}
+.site[class*=" sk-"] .skCard:hover::before{opacity:1}
+.site[class*=" sk-"]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background-image:${NOISE};background-size:220px;mix-blend-mode:overlay;opacity:.22}
+/* ===================== 黑曜石 ===================== */
+.site.th-lumen.sk-obs{--bg:#050507;--ink:#f2ede3;--mute:#9d978c;--acc:#d8b878;--line:rgba(255,255,255,.08);background-color:var(--bgT,#050507);background-image:radial-gradient(120% 70% at 15% -10%,rgba(255,255,255,.06),transparent 55%),radial-gradient(90% 60% at 100% 10%,rgba(140,150,190,.05),transparent 60%)}
+.site.sk-obs::after{opacity:.16}
+.site.sk-obs .sHeroTxt h1{-webkit-box-reflect:below -.22em linear-gradient(transparent 82%,rgba(255,255,255,.12))}
+.site.sk-obs .sHeroTxt .lmLine{margin-top:34px}
+.site.sk-obs .skCard{background:linear-gradient(162deg,rgba(255,255,255,.075),rgba(255,255,255,.012) 42%,rgba(0,0,0,.25))!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(0,0,0,.7),0 22px 44px rgba(0,0,0,.55)!important;backdrop-filter:none!important;border-radius:3px}
+.site.sk-obs .skCard::before{background:radial-gradient(340px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.10),transparent 60%),linear-gradient(115deg,transparent 40%,rgba(255,255,255,.05) 50%,transparent 60%)}
+.site.sk-obs .skCard:hover{border-color:rgba(216,184,120,.35)!important}
+.site.sk-obs .sOffGo,.site.sk-obs .sBkGo,.site.sk-obs .sInq button,.site.sk-obs .sPiece a.sBuyMain{background:linear-gradient(180deg,#1b1a1d,#0b0b0d)!important;color:var(--ink)!important;border:1px solid rgba(216,184,120,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.5)!important}
+.site.sk-obs .sOffGo:hover,.site.sk-obs .sBkGo:hover,.site.sk-obs .sInq button:hover,.site.sk-obs .sPiece a.sBuyMain:hover{border-color:#e8cc90!important;color:#fff!important}
+.site.sk-obs .sInq input,.site.sk-obs .sInq textarea,.site.sk-obs .sInq select,.site.sk-obs .sBkForm input,.site.sk-obs .sBkForm textarea,.site.sk-obs .sBkForm select{background:rgba(0,0,0,.35)!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.6);color:var(--ink)}
+/* ===================== 金映沙 ===================== */
+.site.th-lumen.sk-sand{--bg:#efe5d3;--ink:#2b2117;--mute:#7b6a55;--acc:#a7813d;--line:rgba(130,95,40,.2);background-color:var(--bgT,#efe5d3);background-image:radial-gradient(90% 60% at 80% 0%,rgba(255,244,215,.9),transparent 60%),radial-gradient(70% 50% at 0% 100%,rgba(214,182,120,.25),transparent 70%)}
+.site.sk-sand::after{opacity:.34;mix-blend-mode:multiply}
+.site.th-lumen.sk-sand::before{opacity:.25}
+.site.sk-sand .lmBg::after{background:linear-gradient(to top,#efe5d3 0%,rgba(239,229,211,.92) 22%,rgba(239,229,211,.55) 44%,rgba(239,229,211,.08) 66%,rgba(20,14,8,.0) 80%,rgba(20,14,8,.45) 100%)!important}
+.site.sk-sand .lmBg{-webkit-mask-image:none;mask-image:none}
+.site.sk-sand .sHeroTxt h1{color:#2b2117!important;text-shadow:0 1px 0 rgba(255,255,255,.5)!important}
+.site.sk-sand .sHeroTxt p,.site.sk-sand .sHeroTxt .sKicker span{text-shadow:none!important}
+.site.sk-sand .sHeroTxt .sTag{color:#5d4d3a!important}
+.site.sk-sand .sHeroTxt .sKicker,.site.sk-sand .sHeroTxt .sExTitle{color:var(--acc)!important}
+.site.sk-sand .sNav.scrolled{background:rgba(239,229,211,.86)!important;border-bottom-color:var(--line)}
+.site.sk-sand .sNav.scrolled a,.site.sk-sand .sNav.scrolled .sMenuB,.site.sk-sand .sNav.scrolled .lmSnd{color:var(--ink)!important;text-shadow:none!important}
+.site.sk-sand .sNav.scrolled .sLinks a{color:var(--ink)!important}
+.site.sk-sand .sNav.scrolled .lmSnd{background:rgba(255,250,240,.6)!important}
+.site.sk-sand .sX h2,.site.sk-sand .sAbout h2,.site.sk-sand .sContact h2,.site.sk-sand .sSecHd h2,.site.sk-sand .sWall p{color:var(--ink)!important;text-shadow:none!important}
+.site.sk-sand .sFr{box-shadow:0 26px 50px rgba(110,78,30,.22)!important}
+.site.sk-sand .skCard{background:linear-gradient(170deg,#f8f1e4,#f1e7d5)!important;border:1px solid rgba(160,120,60,.2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 14px 34px rgba(110,78,30,.12)!important;backdrop-filter:none!important;border-radius:2px}
+.site.sk-sand .skCard::after{content:"";position:absolute;top:-1px;right:-1px;width:22px;height:22px;pointer-events:none;background:linear-gradient(225deg,#e9cf8e 0%,#b58a3e 42%,transparent 43%);filter:drop-shadow(-1px 1px 1px rgba(120,80,20,.25));opacity:.9}
+.site.sk-sand .skCard::before{background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,230,170,.45),transparent 65%)}
+.site.sk-sand .sOffGo,.site.sk-sand .sBkGo,.site.sk-sand .sInq button,.site.sk-sand .sPiece a.sBuyMain{background:#2b2117!important;color:#f6eedf!important;border:0!important;box-shadow:0 10px 24px rgba(60,40,10,.18)!important}
+.site.sk-sand .sInq input,.site.sk-sand .sInq textarea,.site.sk-sand .sInq select,.site.sk-sand .sBkForm input,.site.sk-sand .sBkForm textarea,.site.sk-sand .sBkForm select{background:rgba(255,252,245,.65)!important;border:1px solid rgba(160,120,60,.22)!important;color:var(--ink)}
+.site.sk-sand .lmSnd,.site.sk-sand .sMenuB{background:rgba(30,22,12,.35)}
+.site.sk-sand .lmGlow{mix-blend-mode:soft-light}
+.site.sk-sand .sGlint{position:absolute;inset:0;pointer-events:none;z-index:1}
+.site.sk-sand .sGlint i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff6d8;box-shadow:0 0 6px 2px rgba(255,214,120,.8);opacity:0;animation:skGlint 5.5s ease-in-out infinite}
+@keyframes skGlint{0%,70%,100%{opacity:0;transform:scale(.4)}78%{opacity:1;transform:scale(1)}86%{opacity:0;transform:scale(.6)}}
+/* ===================== 晨光水晶 ===================== */
+.site.th-lumen.sk-prism{--bg:#f2f3f6;--ink:#1a1c23;--mute:#6b7080;--acc:#9a8550;--line:rgba(40,50,80,.12);background-color:var(--bgT,#f2f3f6);background-image:radial-gradient(50vmax 40vmax at 8% 12%,color-mix(in srgb,var(--c1,#ffb547) 22%,transparent),transparent 70%),radial-gradient(46vmax 40vmax at 95% 40%,color-mix(in srgb,var(--c2,#9b6bff) 18%,transparent),transparent 70%),radial-gradient(50vmax 40vmax at 30% 95%,color-mix(in srgb,var(--c3,#3fc8ff) 18%,transparent),transparent 70%)}
+.site.th-lumen.sk-prism::before{opacity:.0}
+.site.sk-prism::after{opacity:.12}
+.site.sk-prism .lmBg::after{background:linear-gradient(to top,#f2f3f6 0%,rgba(242,243,246,.9) 22%,rgba(242,243,246,.5) 44%,rgba(242,243,246,.05) 66%,rgba(10,12,20,0) 80%,rgba(10,12,20,.45) 100%)!important}
+.site.sk-prism .lmBg{-webkit-mask-image:none;mask-image:none}
+.site.sk-prism .sHeroTxt h1{color:var(--ink)!important;text-shadow:none!important;background:linear-gradient(100deg,#1a1c23 0%,#1a1c23 38%,color-mix(in srgb,var(--c1,#ffb547) 80%,#1a1c23) 48%,color-mix(in srgb,var(--c2,#9b6bff) 80%,#1a1c23) 52%,color-mix(in srgb,var(--c3,#3fc8ff) 80%,#1a1c23) 56%,#1a1c23 66%,#1a1c23 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:lmTrack 2.6s .35s cubic-bezier(.16,1,.3,1) both,skPrism 9s 3s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes skPrism{0%,70%{background-position:100% 0}100%{background-position:0% 0}}
+.site.sk-prism .sHeroTxt p,.site.sk-prism .sHeroTxt .sKicker span{text-shadow:none!important}
+.site.sk-prism .sHeroTxt .sTag{color:#4a4f5d!important}
+.site.sk-prism .sHeroTxt .sKicker,.site.sk-prism .sHeroTxt .sExTitle{color:#7a6a3e!important}
+.site.sk-prism .sNav.scrolled{background:rgba(246,247,250,.7)!important;backdrop-filter:blur(18px) saturate(1.4);border-bottom-color:var(--line)}
+.site.sk-prism .sNav.scrolled a,.site.sk-prism .sNav.scrolled .sMenuB,.site.sk-prism .sNav.scrolled .lmSnd,.site.sk-prism .sNav.scrolled .sLinks a{color:var(--ink)!important;text-shadow:none!important}
+.site.sk-prism .sNav.scrolled .lmSnd{background:rgba(255,255,255,.6)!important}
+.site.sk-prism .sX h2,.site.sk-prism .sAbout h2,.site.sk-prism .sContact h2,.site.sk-prism .sSecHd h2,.site.sk-prism .sWall p{color:var(--ink)!important;text-shadow:none!important}
+.site.sk-prism .sFr{box-shadow:0 30px 60px rgba(30,40,80,.16)!important}
+.site.sk-prism .skCard{background:rgba(255,255,255,.52)!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:inset 0 1px 0 #fff,0 18px 44px rgba(30,40,80,.09)!important;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border-radius:10px}
+.site.sk-prism .skCard::before{background:radial-gradient(70px circle at var(--mx,50%) var(--my,0%),rgba(255,120,120,.28),rgba(255,210,90,.24) 30%,rgba(120,230,160,.2) 50%,rgba(90,170,255,.22) 70%,rgba(170,110,255,.18) 85%,transparent 100%),radial-gradient(300px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.7),transparent 70%)}
+.site.sk-prism .skCard:hover{border-color:#fff!important}
+.site.sk-prism .sOffGo,.site.sk-prism .sBkGo,.site.sk-prism .sInq button,.site.sk-prism .sPiece a.sBuyMain{background:#1a1c23!important;color:#fff!important;border:0!important;box-shadow:0 10px 24px rgba(20,24,40,.18)!important;border-radius:999px}
+.site.sk-prism .sInq input,.site.sk-prism .sInq textarea,.site.sk-prism .sInq select,.site.sk-prism .sBkForm input,.site.sk-prism .sBkForm textarea,.site.sk-prism .sBkForm select{background:rgba(255,255,255,.6)!important;border:1px solid rgba(40,50,80,.12)!important;color:var(--ink);border-radius:8px}
+.site.sk-prism .sKickL{background:linear-gradient(90deg,var(--c1,#ffb547),var(--c2,#9b6bff),var(--c3,#3fc8ff))!important;opacity:.9;height:2px}
+.site.sk-prism .lmSnd,.site.sk-prism .sMenuB{background:rgba(255,255,255,.18)}
+.site.sk-prism .sFr{outline-color:rgba(255,255,255,.9)!important}
+.site.sk-prism .sPiece:hover .sFr{outline-color:color-mix(in srgb,var(--c2,#9b6bff) 55%,#fff)!important}
+/* 淺色兩款：開場改成「左邊安靜的字、右邊一大片畫」，字永遠清楚 */
+.site.sk-sand .sNav:not(.scrolled),.site.sk-prism .sNav:not(.scrolled){background:transparent!important}
+.site.sk-sand .sNav a,.site.sk-sand .sNav .sLinks a,.site.sk-sand .sMenuB,.site.sk-sand .lmSnd,.site.sk-prism .sNav a,.site.sk-prism .sNav .sLinks a,.site.sk-prism .sMenuB,.site.sk-prism .lmSnd{color:var(--ink)!important;text-shadow:none!important}
+.site.sk-sand .lmSnd,.site.sk-sand .sMenuB,.site.sk-prism .lmSnd,.site.sk-prism .sMenuB{background:rgba(255,255,255,.55)!important;border-color:var(--line)!important;backdrop-filter:blur(10px)}
+.site.sk-sand .lmSnd i b,.site.sk-prism .lmSnd i b{background:var(--acc)}
+.site.sk-sand .sHero,.site.sk-prism .sHero{align-items:center!important}
+.site.sk-sand .sDown,.site.sk-prism .sDown{background:transparent!important;color:var(--ink)!important;border-color:color-mix(in srgb,var(--ink) 45%,transparent)!important;backdrop-filter:none}
+.site.sk-sand .sDown::after{background:linear-gradient(90deg,transparent,rgba(214,170,80,.35),transparent)}
+.site.sk-prism .sDown::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent)}
+.site.sk-sand .sHeroTxt .sMeta,.site.sk-prism .sHeroTxt .sMeta{color:var(--mute)}
+@media(min-width:900px){
+.site.sk-sand .lmBg,.site.sk-prism .lmBg{left:auto!important;right:0;width:58%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%)!important;mask-image:linear-gradient(90deg,transparent 0,#000 30%)!important}
+.site.sk-sand .lmBg::after,.site.sk-prism .lmBg::after{background:linear-gradient(to bottom,transparent 62%,var(--bg) 100%)!important}
+.site.sk-sand .lmBg img,.site.sk-prism .lmBg img{animation:lmLight2 3s cubic-bezier(.16,1,.3,1) both,lmKen 40s 3s ease-in-out infinite alternate!important}
+.site.sk-sand .sHeroTxt,.site.sk-prism .sHeroTxt{justify-self:start;text-align:left!important;max-width:min(44%,600px)!important;margin:0 0 0 clamp(28px,7vw,130px)!important;padding:0!important}
+.site.sk-sand .sHeroTxt .sKicker,.site.sk-prism .sHeroTxt .sKicker{justify-content:flex-start!important}
+.site.sk-sand .sHeroTxt .lmLine,.site.sk-prism .sHeroTxt .lmLine{margin:24px 0!important}
+.site.sk-sand .sHeroTxt h1,.site.sk-prism .sHeroTxt h1{font-size:clamp(40px,5vw,80px)!important}}
+@keyframes lmLight2{from{filter:saturate(.5) brightness(1.5) contrast(.8);opacity:.4}to{filter:saturate(1.05) brightness(1) contrast(1.02);opacity:1}}
+@media(max-width:899px){
+.site.sk-sand .lmBg,.site.sk-prism .lmBg{bottom:auto!important;height:58svh;-webkit-mask-image:linear-gradient(180deg,#000 50%,transparent)!important;mask-image:linear-gradient(180deg,#000 50%,transparent)!important}
+.site.sk-sand .lmBg::after,.site.sk-prism .lmBg::after{background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 92%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 14%,transparent 26%)!important}
+.site.sk-sand .lmBg img,.site.sk-prism .lmBg img{filter:none!important}
+.site.sk-sand .sHero,.site.sk-prism .sHero{align-items:end!important}
+.site.sk-sand .sHeroTxt,.site.sk-prism .sHeroTxt{padding-top:57svh!important}}
+@media(min-width:900px){
+.site.sk-prism .lmBg{top:clamp(84px,11vh,110px)!important;bottom:7vh!important;right:4vw!important;width:50%!important;border-radius:22px;-webkit-mask-image:none!important;mask-image:none!important;box-shadow:0 50px 90px rgba(30,40,80,.20),0 0 0 1px rgba(255,255,255,.9);overflow:hidden}
+.site.sk-prism .lmBg::after{background:linear-gradient(118deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.08) 26%,transparent 45%,transparent 72%,rgba(255,255,255,.18) 100%)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 0 #fff}
+.site.sk-prism .lmBg i{display:block!important;inset:auto!important;width:46%;aspect-ratio:1;left:8%;top:12%;background:conic-gradient(from 0deg,rgba(255,110,110,.0),rgba(255,120,120,.35),rgba(255,214,90,.35),rgba(120,230,150,.3),rgba(90,170,255,.35),rgba(170,110,255,.32),rgba(255,110,110,.0))!important;border-radius:50%;filter:blur(36px);mix-blend-mode:soft-light;animation:skCaustic 26s ease-in-out infinite alternate!important;opacity:.9}}
+@keyframes skCaustic{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(70%,90%) rotate(160deg)}}
+.site.th-lumen:not(.sk-sand):not(.sk-prism) .sHeroTxt .sTag{margin-left:auto;margin-right:auto}
+.site.th-lumen .sMenuB span{white-space:nowrap}
+@media(max-width:520px){.site.th-lumen .sName{font-size:12px!important;letter-spacing:.14em!important;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* 淺色：作品牆維持深色的螢幕牆，像在亮的空間裡放一面電視牆 */
+.site.sk-sand .sTvw{background:linear-gradient(#efe5d3,#e6dac4 40%,#efe5d3)}
+.site.sk-prism .sTvw{background:linear-gradient(#f2f3f6,#e7e9ef 40%,#f2f3f6)}
+.site.sk-sand .sTvw .tvWall,.site.sk-prism .sTvw .tvWall{box-shadow:0 0 0 1px rgba(0,0,0,.2),0 50px 100px rgba(40,30,20,.35)}
+.site.sk-sand .tvCap,.site.sk-prism .tvCap{color:var(--ink)}
+.site.sk-sand .sFoot,.site.sk-prism .sFoot{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.site.sk-sand .sGlint{display:none}.site.sk-prism .sHeroTxt h1{animation:none}}
+.site.lmStill .sGlint{display:none}
+`; document.head.appendChild(st); })();
+
+/* ---------- 掛上 renderSite ---------- */
+{ const _r=renderSite; renderSite=function(v){ const r=_r.apply(this,arguments); try{ const root=$("siteRoot"); if(!root) return r; SK.forEach(k=>root.classList.remove("sk-"+k));
+    if(!root.classList.contains("th-lumen")) return r; const x=(v&&v.about&&v.about.ext&&typeof v.about.ext==="object")?v.about.ext:{}, L=(x.lumen&&typeof x.lumen==="object")?x.lumen:{};
+    const sk=SK.includes(L.skin)?L.skin:"obs"; root.classList.add("sk-"+sk);
+    if(sk!=="obs") root.style.removeProperty("--bgT");
+    root.querySelectorAll(".sOff,.sFaq details,.sCBtns a,.sBkItems button,.sBkDays button,.sBkTimes button,.sBkDone").forEach(el=>{ el.classList.add("skCard"); if(el._sk) return; el._sk=1; el.addEventListener("pointermove",e=>{ const b=el.getBoundingClientRect(); el.style.setProperty("--mx",(e.clientX-b.left)+"px"); el.style.setProperty("--my",(e.clientY-b.top)+"px"); },{passive:true}); });
+    const hero=root.querySelector(".sHero"); const g0=hero&&hero.querySelector(".sGlint"); if(g0) g0.remove();
+    if(sk==="sand"&&hero&&!matchMedia("(prefers-reduced-motion: reduce)").matches){ const n=innerWidth<640?7:14; let h=""; for(let i=0;i<n;i++){ const x1=(8+((i*37)%84)), y1=(18+((i*53)%60)); h+=`<i style="left:${x1}%;top:${y1}%;animation-delay:${(i*0.73)%5.5}s"></i>`; } hero.insertAdjacentHTML("beforeend",`<span class="sGlint" aria-hidden="true">${h}</span>`); }
+  }catch(e){ console.warn(e); } return r; }; }
+
+/* ---------- 編輯頁：選質感 ---------- */
+(function(){ const lm=$("lbLmEd"); if(!lm) return; const b=lm.querySelector(".lbEdB"); if(!b||$("lbLmSk")) return;
+  const Z=(z,e)=>`<span data-noi18n><span class="L-zh">${z}</span><span class="L-en">${e}</span></span>`;
+  b.insertAdjacentHTML("afterbegin",`<p class="lbLab">${Z("質感","Finish")}</p><div class="lbChips" id="lbLmSk" role="radiogroup"><button type="button" data-sk="obs">${Z("黑曜石（深）","Obsidian (dark)")}</button><button type="button" data-sk="sand">${Z("金映沙（淺）","Gilded sand (light)")}</button><button type="button" data-sk="prism">${Z("晨光水晶（淺）","Morning crystal (light)")}</button></div>`);
+  const ext=()=>{ if(!ABOUT.ext||typeof ABOUT.ext!=="object") ABOUT.ext={}; return ABOUT.ext; };
+  const draw=()=>{ const L=ext().lumen||{}, cur=SK.includes(L.skin)?L.skin:"obs"; $("lbLmSk").querySelectorAll("[data-sk]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.sk===cur))); };
+  $("lbLmSk").addEventListener("click",e=>{ const t=e.target.closest("[data-sk]"); if(!t) return; const x=ext(); x.lumen=Object.assign({},x.lumen||{}); if(t.dataset.sk==="obs") delete x.lumen.skin; else x.lumen.skin=t.dataset.sk; if(!Object.keys(x.lumen).length) delete x.lumen; aboutSave(); draw(); });
+  const _af=aboutFill; aboutFill=function(){ const r=_af.apply(this,arguments); try{ draw(); }catch(e){} return r; }; draw();
+})();
+})();
+
+/* 發布前補基本資料

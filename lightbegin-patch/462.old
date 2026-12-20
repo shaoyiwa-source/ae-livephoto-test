@@ -1,0 +1,1 @@
+<span>${/^zh/i.test(navigator.language||"zh")?"網站開啟中…":"Opening…"}</span>

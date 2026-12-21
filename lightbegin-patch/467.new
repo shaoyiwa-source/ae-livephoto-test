@@ -1,0 +1,1 @@
+function want(el){ const r=el&&el.closest&&(el.closest('#siteRoot')||(el.closest('#lb')&&document.querySelector('.siteMode #siteRoot')));

@@ -1,0 +1,11 @@
+/* 466：畫上不疊任何混色效果。顆粒紋理、跟著手指的光都退到內容後面，只照亮背景；手機（沒有滑鼠）不做畫框上的光斑和放大亮度，避免 iPhone 在畫上出現色差線 */
+(function(){ const st=document.createElement("style"); st.id="lb466Css"; st.textContent=`
+.site[class*=" sk-"]::after{z-index:-1!important}
+.site.th-lumen .lmGlow{z-index:-1!important}
+@media (hover:none),(pointer:coarse){
+.site.th-lumen .sFr::after{display:none!important}
+.site.th-lumen .sPiece:hover .sFr,.site.th-lumen .sPiece:active .sFr{filter:none!important}
+}
+.site.th-lumen .sFr img,.site.th-lumen .sWall img,.site.th-lumen .sLb img{mix-blend-mode:normal!important}
+`; document.head.appendChild(st); })();
+/* 發布前補基本資料

@@ -1,6 +1,6 @@
 /* 470：開場之後的每一屏，延續開場的字和光。標題改用開場同一套字（Cormorant＋思源宋體細字、柔光暈），捲到時字距從寬慢慢收攏浮現；系列標題置中、下面一條金色細線慢慢展開；每個段落像一間打了燈的展廳（上方柔光、下方畫色餘光），不再是一整片平平的黑底；系列 3 件不再剩一張孤單靠左；服務卡片改成霧面玻璃＋金色細框。 */
-(function(){ const st=document.createElement("style"); st.id="lb470Css"; st.textContent=`
-@keyframes lb470In{from{letter-spacing:.34em;opacity:0;filter:blur(9px)}to{letter-spacing:.1em;opacity:1;filter:none}}
+(function(){ if(/[?&]lbold=1/.test(location.search)) return; const st=document.createElement("style"); st.id="lb470Css"; st.textContent=`
+@keyframes lb470In{from{letter-spacing:.34em;opacity:0;filter:blur(6px)}to{letter-spacing:.1em;opacity:1;filter:none}}
 .site.th-lumen .sSecHd h2,.site.th-lumen .sX h2,.site.th-lumen .sAbout h2,.site.th-lumen .sContact h2,.site.th-lumen .sTvw h2{font-family:"Cormorant Garamond","Noto Serif TC",serif!important;font-weight:500!important;font-size:clamp(30px,4.1vw,56px)!important;line-height:1.25!important;letter-spacing:.1em!important;text-wrap:balance}
 .site.th-lumen:not(.sk-sand):not(.sk-prism) .sSecHd h2,.site.th-lumen:not(.sk-sand):not(.sk-prism) .sX h2,.site.th-lumen:not(.sk-sand):not(.sk-prism) .sAbout h2,.site.th-lumen:not(.sk-sand):not(.sk-prism) .sContact h2,.site.th-lumen:not(.sk-sand):not(.sk-prism) .sTvw h2{color:#fff!important;text-shadow:0 0 40px color-mix(in srgb,var(--c1) 45%,transparent),0 2px 18px rgba(0,0,0,.5)!important}
 .site.th-lumen.lb470 .lb470h{opacity:0}
@@ -19,8 +19,7 @@
 .site.th-lumen .sNo::before,.site.th-lumen .sNo::after{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,var(--acc))}
 .site.th-lumen .sNo::after{transform:scaleX(-1)}
 .site.th-lumen .sCnt{grid-column:auto!important;font-size:12px!important;letter-spacing:.36em!important;color:var(--mute)!important;margin:0!important}
-.site.th-lumen:not(.sk-sand):not(.sk-prism) .sX,.site.th-lumen:not(.sk-sand):not(.sk-prism) .sAbout,.site.th-lumen:not(.sk-sand):not(.sk-prism) .sContact,.site.th-lumen:not(.sk-sand):not(.sk-prism) #works>.sSec{position:relative;isolation:isolate;border-top-color:transparent!important}
-.site.th-lumen:not(.sk-sand):not(.sk-prism) .sX::after,.site.th-lumen:not(.sk-sand):not(.sk-prism) .sAbout::after,.site.th-lumen:not(.sk-sand):not(.sk-prism) .sContact::after,.site.th-lumen:not(.sk-sand):not(.sk-prism) #works>.sSec::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(55% 46% at 50% 0%,color-mix(in srgb,var(--c1) 11%,transparent),transparent 72%),radial-gradient(38% 42% at 12% 92%,color-mix(in srgb,var(--c2) 8%,transparent),transparent 72%),radial-gradient(38% 42% at 90% 78%,color-mix(in srgb,var(--c3) 6%,transparent),transparent 72%)}
+.site.th-lumen:not(.sk-sand):not(.sk-prism) .sX:not(.sTvw),.site.th-lumen:not(.sk-sand):not(.sk-prism) .sAbout,.site.th-lumen:not(.sk-sand):not(.sk-prism) .sContact{border-top-color:transparent!important;background:radial-gradient(55% 46% at 50% 0%,color-mix(in srgb,var(--c1) 11%,transparent),transparent 72%),radial-gradient(38% 42% at 12% 92%,color-mix(in srgb,var(--c2) 8%,transparent),transparent 72%),radial-gradient(38% 42% at 90% 78%,color-mix(in srgb,var(--c3) 6%,transparent),transparent 72%) no-repeat}
 .site.lux2.th-lumen .sGrid.nMany{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:clamp(56px,8vw,110px) clamp(28px,4vw,64px)!important}
 .site.lux2.th-lumen .sGrid.nMany>.sPiece{flex:0 1 clamp(220px,24vw,330px)}
 @media (max-width:640px){.site.lux2.th-lumen .sGrid.nMany>.sPiece{flex-basis:100%}}
@@ -38,6 +37,8 @@
     root.classList.add("lb470"); hs.forEach(h=>h.classList.add("lb470h"));
     const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("on"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -12% 0px",threshold:0});
     hs.forEach(h=>io.observe(h)); root._lb470=io; };
-  if(typeof renderSite==="function"){ const _r=renderSite; renderSite=function(){ const r=_r.apply(this,arguments); try{ hook(); }catch(e){ console.warn(e); } return r; }; }
+  /* 等開場動畫跑完、瀏覽器有空時才掛，不跟開場搶效能 */
+  const later=f=>setTimeout(()=>{ if("requestIdleCallback" in window) requestIdleCallback(f,{timeout:1500}); else f(); },3400);
+  if(typeof renderSite==="function"){ const _r=renderSite; renderSite=function(){ const r=_r.apply(this,arguments); later(()=>{ try{ hook(); }catch(e){ console.warn(e); } }); return r; }; }
 })();
 /* 發布前補基本資料

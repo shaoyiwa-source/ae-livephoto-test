@@ -14,7 +14,8 @@ function seams(wall){ const rows=[...wall.querySelectorAll(":scope>.tvRow")]; if
 function route(S){ const R=S.vs.length, pts=[]; let k, x;
   if(Math.random()<.5){ k=0; const xs=S.vs[0]; x=xs[Math.floor(Math.random()*(xs.length-1))]; } else { k=Math.floor(Math.random()*R); x=S.L; }
   pts.push([x,S.ys[k]]);
-  while(k<R){ const xs=S.vs[k].filter(v=>v>=x-.5); if(!xs.length) break; const n=Math.min(xs.length,3); const nx=xs[Math.floor(Math.pow(Math.random(),1.6)*n)];
+  while(k<R){ const edge=x<=S.L+.5||x>=S.R-.5, here=S.vs[k].some(v=>Math.abs(v-x)<.5), right=S.vs[k].filter(v=>v>x+.5&&v<S.R-.5); let nx;
+    if(here&&x>=S.R-.5) nx=x; else if(here&&!edge&&Math.random()<.35) nx=x; else if(right.length) nx=right[Math.floor(Math.pow(Math.random(),1.4)*Math.min(right.length,3))]; else nx=S.R;
     if(nx!==x) pts.push([nx,S.ys[k]]); x=nx; k++; pts.push([x,S.ys[k]]); if(Math.random()<.22&&k<R) break; }
   if(Math.random()<.55){ const nx=Math.min(S.R,x+(S.R-x)*(.3+Math.random()*.7)); if(nx>x+1) pts.push([nx,S.ys[k]]); }
   return pts.length>1?pts:null; }
@@ -30,7 +31,7 @@ function attach(sec,mode){ const wall=sec.querySelector(".tvWall"); if(!wall) re
     let c1,c2; if(mode==="gold"){ c1="hsl(44 78% 78%)"; c2="hsl(36 60% 62%)"; } else { hue=(hue+67+Math.random()*80)%360; const h2=(hue+60+Math.random()*50)%360; c1=`hsl(${hue.toFixed(0)} 92% 74%)`; c2=`hsl(${h2.toFixed(0)} 92% 72%)`; }
     const a=pts[0], b=pts[pts.length-1];
     g.innerHTML=`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`;
-    const layers=[[480*sc,3,.22],[260*sc,16,.2],[150*sc,6,.6],[70*sc,2.4,1]];
+    const layers=[[520*sc,2.6,.2],[280*sc,10,.13],[160*sc,4.6,.55],[70*sc,2.2,1]];
     const ps=layers.map(([len,w,o])=>{ const p=document.createElementNS(NS,"path"); p.setAttribute("d",d); p.setAttribute("fill","none"); p.setAttribute("stroke",`url(#${id})`); p.setAttribute("stroke-width",w); p.setAttribute("stroke-opacity",o); p.setAttribute("stroke-linecap","round"); p.setAttribute("stroke-linejoin","round"); p.setAttribute("vector-effect","non-scaling-stroke"); g.appendChild(p); return [p,len]; });
     svg.appendChild(g); n++;
     const P=ps[0][0].getTotalLength(); const tail=480*sc; const dur=Math.max(5000,(P+tail)/(S.W/(phone?7.5:9.5))*1000);

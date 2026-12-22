@@ -1,0 +1,17 @@
+/* 474：開場大標題不再彈跳。原因：標題字距從寬慢慢收攏時，每一格都重新決定換行，字會在兩行之間跳來跳去；字型晚到時也會換一次字。改成：等字型到齊（最多等 1.5 秒）才開始開場文字動畫，並先用最後的字距把標題分好行、每行固定不換，收攏時只在同一行裡慢慢靠攏。 */
+(function(){ const st=document.createElement("style"); st.id="lb474Css"; st.textContent=`
+.site.lbHold .sHeroTxt,.site.lbHold .sHeroTxt h1{animation-play-state:paused!important;opacity:0!important}
+.site .sHeroTxt h1.lbMeasure{animation:none!important;letter-spacing:.08em!important}
+.site .sHeroTxt h1 .lbLn{display:block;white-space:nowrap}
+.site .sHeroTxt h1.lbLines{text-wrap:wrap}
+`; document.head.appendChild(st);
+  const lines=h1=>{ if(h1.querySelector(".lbLn")||h1.children.length) return; const txt=(h1.textContent||"").trim(); if(!txt) return; const words=txt.split(/\s+/); if(words.length<2) return;
+    h1.classList.add("lbMeasure"); h1.innerHTML=words.map(w=>`<span class="lbW">${w.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</span>`).join(" ");
+    const out=[]; let top=null; h1.querySelectorAll(".lbW").forEach(s=>{ const t=s.offsetTop; if(top===null||Math.abs(t-top)>4){ out.push([]); top=t; } out[out.length-1].push(s.textContent); });
+    h1.innerHTML=out.map(l=>`<span class="lbLn">${l.join(" ").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</span>`).join(""); h1.setAttribute("aria-label",txt); h1.classList.add("lbLines"); h1.classList.remove("lbMeasure"); };
+  const hold=()=>{ const root=document.getElementById("siteRoot"); if(!root||!root.classList.contains("th-lumen")) return; const h1=root.querySelector(".sHeroTxt h1"); if(!h1) return;
+    root.classList.add("lbHold"); let done=false; const go=()=>{ if(done) return; done=true; try{ lines(h1); }catch(e){} requestAnimationFrame(()=>root.classList.remove("lbHold")); };
+    const fr=document.fonts&&document.fonts.ready; if(fr&&document.fonts.status!=="loaded") fr.then(go); else go(); setTimeout(go,1500); };
+  if(typeof renderSite==="function"){ const _r=renderSite; renderSite=function(){ const r=_r.apply(this,arguments); try{ hold(); }catch(e){ console.warn(e); } return r; }; }
+})();
+/* 發布前補基本資料

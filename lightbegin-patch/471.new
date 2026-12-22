@@ -2,8 +2,9 @@
 (function(){ if(!/[?&]lbperf=1/.test(location.search)) return;
   /* 效能量測：網址加 ?lbperf=1 時，量網站出現後前 3.2 秒（開場動畫）的畫格數、最慢一格、長任務；加 &lbold=1 可關掉 470/471 做對照 */
   const box=document.createElement("div"); box.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,.8);color:#9f9;font:12px/1.4 monospace;padding:6px 8px;pointer-events:none;white-space:pre"; 
+  let cls=0, nShift=0; try{ new PerformanceObserver(l=>l.getEntries().forEach(e=>{ if(!e.hadRecentInput){ cls+=e.value; nShift++; } })).observe({type:"layout-shift",buffered:true}); }catch(e){}
   let lt=0, ltMax=0; try{ new PerformanceObserver(l=>l.getEntries().forEach(e=>{ lt++; ltMax=Math.max(ltMax,e.duration); })).observe({type:"longtask",buffered:true}); }catch(e){}
-  const start=()=>{ const t0=performance.now(); let n=0, last=t0, worst=0, jank=0; const f=t=>{ n++; const d=t-last; last=t; worst=Math.max(worst,d); if(d>34) jank++; if(t-t0<3200) requestAnimationFrame(f); else { box.textContent=`${/lbold=1/.test(location.search)?"OLD(無470/471)":"NEW"}\nfps ${(n/((t-t0)/1000)).toFixed(1)}  最慢一格 ${worst.toFixed(0)}ms\n掉格(>34ms) ${jank}  長任務 ${lt} 最長 ${ltMax.toFixed(0)}ms`; document.body.appendChild(box); } }; requestAnimationFrame(f); };
+  const start=()=>{ const t0=performance.now(); let n=0, last=t0, worst=0, jank=0; const f=t=>{ n++; const d=t-last; last=t; worst=Math.max(worst,d); if(d>34) jank++; if(t-t0<3200) requestAnimationFrame(f); else { box.textContent=`${/lbold=1/.test(location.search)?"OLD(無470/471)":"NEW"}\nfps ${(n/((t-t0)/1000)).toFixed(1)}  最慢一格 ${worst.toFixed(0)}ms\n掉格(>34ms) ${jank}  長任務 ${lt} 最長 ${ltMax.toFixed(0)}ms\n版面位移 CLS ${cls.toFixed(3)}（${nShift} 次）`; document.body.appendChild(box); } }; requestAnimationFrame(f); };
   const wait=setInterval(()=>{ if(document.querySelector("#siteRoot .sHeroTxt")){ clearInterval(wait); start(); } },50); })();
 (function(){ if(window.__LB471||/[?&]lbold=1/.test(location.search)) return; window.__LB471=1;
 const NS="http://www.w3.org/2000/svg";

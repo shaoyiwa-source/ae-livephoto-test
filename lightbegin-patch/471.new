@@ -1,9 +1,9 @@
 /* 471：作品牆縫線流光。畫拼成牆後，格子之間的縫線上有幾道柔和的彩色光，各自隨機出發、錯開時間，大方向從左上往右下慢慢流，少數從右下往左上回流；一道流完淡掉，別處又冒出新的，永遠不停。同時只有幾道（手機更少），光很細、帶柔光暈和淡淡的尾巴，不搶畫。站主可在編輯頁選「彩色 LED（預設）／暖金／關閉」，存在 ext.tvwLight。暫停動態、減少動態時不跑。 */
 (function(){ if(!/[?&]lbperf=1/.test(location.search)) return;
-  /* 效能量測：網址加 ?lbperf=1 時，量網站出現後前 6 秒的畫格數、最慢一格、長任務；加 &lbold=1 可關掉 470/471 做對照 */
+  /* 效能量測：網址加 ?lbperf=1 時，量網站出現後前 3.2 秒（開場動畫）的畫格數、最慢一格、長任務；加 &lbold=1 可關掉 470/471 做對照 */
   const box=document.createElement("div"); box.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,.8);color:#9f9;font:12px/1.4 monospace;padding:6px 8px;pointer-events:none;white-space:pre"; 
   let lt=0, ltMax=0; try{ new PerformanceObserver(l=>l.getEntries().forEach(e=>{ lt++; ltMax=Math.max(ltMax,e.duration); })).observe({type:"longtask",buffered:true}); }catch(e){}
-  const start=()=>{ const t0=performance.now(); let n=0, last=t0, worst=0, jank=0; const f=t=>{ n++; const d=t-last; last=t; worst=Math.max(worst,d); if(d>34) jank++; if(t-t0<6000) requestAnimationFrame(f); else { box.textContent=`${/lbold=1/.test(location.search)?"OLD(無470/471)":"NEW"}\nfps ${(n/((t-t0)/1000)).toFixed(1)}  最慢一格 ${worst.toFixed(0)}ms\n掉格(>34ms) ${jank}  長任務 ${lt} 最長 ${ltMax.toFixed(0)}ms`; document.body.appendChild(box); } }; requestAnimationFrame(f); };
+  const start=()=>{ const t0=performance.now(); let n=0, last=t0, worst=0, jank=0; const f=t=>{ n++; const d=t-last; last=t; worst=Math.max(worst,d); if(d>34) jank++; if(t-t0<3200) requestAnimationFrame(f); else { box.textContent=`${/lbold=1/.test(location.search)?"OLD(無470/471)":"NEW"}\nfps ${(n/((t-t0)/1000)).toFixed(1)}  最慢一格 ${worst.toFixed(0)}ms\n掉格(>34ms) ${jank}  長任務 ${lt} 最長 ${ltMax.toFixed(0)}ms`; document.body.appendChild(box); } }; requestAnimationFrame(f); };
   const wait=setInterval(()=>{ if(document.querySelector("#siteRoot .sHeroTxt")){ clearInterval(wait); start(); } },50); })();
 (function(){ if(window.__LB471||/[?&]lbold=1/.test(location.search)) return; window.__LB471=1;
 const NS="http://www.w3.org/2000/svg";

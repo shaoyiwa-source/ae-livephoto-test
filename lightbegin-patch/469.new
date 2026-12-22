@@ -1,0 +1,3 @@
+.site .sPiece::before{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 55%);mask-image:linear-gradient(180deg,transparent 0,#000 55%)}
+.site .sTvw{-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+@media(max-width:640px){.site .tvStage{aspect-ratio:auto!important;height:calc(92vw / var(--ar,1.78) + 36px)!important}.site .sTvw{padding-bottom:30px!important}}

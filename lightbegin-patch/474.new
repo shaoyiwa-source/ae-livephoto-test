@@ -1,6 +1,9 @@
-/* 474：開場大標題不再彈跳。原因：標題字距從寬慢慢收攏時，每一格都重新決定換行，字會在兩行之間跳來跳去；字型晚到時也會換一次字。改成：等字型到齊（最多等 1.5 秒）才開始開場文字動畫，並先用最後的字距把標題分好行、每行固定不換，收攏時只在同一行裡慢慢靠攏。字距最寬時一行會比畫面寬，原本會先靠左、收窄後才跳回置中（這就是看得到的那一下彈跳），所以每行改成永遠以中心點對齊。 */
+/* 474：開場大標題不再彈跳。原因：標題字距從寬慢慢收攏時，每一格都重新決定換行，字會在兩行之間跳來跳去；字型晚到時也會換一次字。改成：等字型到齊（最多等 1.5 秒）才開始開場文字動畫，並先用最後的字距把標題分好行、每行固定不換，收攏時只在同一行裡慢慢靠攏。字距最寬時一行會比畫面寬，原本會先靠左、收窄後才跳回置中（這就是看得到的那一下彈跳），所以每行改成永遠以中心點對齊。背景的畫也一起等：畫完整載好（最多等 2.5 秒）才和標題同時從全黑慢慢亮起，不會先單獨閃出來；萬一畫晚到，就先保持全黑，載好才淡入。 */
 (function(){ const st=document.createElement("style"); st.id="lb474Css"; st.textContent=`
 .site.lbHold .sHeroTxt,.site.lbHold .sHeroTxt h1{animation-play-state:paused!important;opacity:0!important}
+.site.lbHold .sHero .lmBg img,.site.lbImgWait .sHero .lmBg img{animation-play-state:paused!important;opacity:0!important}
+@keyframes lb474Up{from{opacity:0}to{opacity:1}}
+.site.th-lumen:not(.lmStill) .sHero .lmBg img{animation:lb474Up 2.8s cubic-bezier(.33,0,.2,1) both,lmKen 40s ease-in-out infinite alternate both!important}
 .site .sHeroTxt h1.lbMeasure{animation:none!important;letter-spacing:.08em!important}
 .site .sHeroTxt h1 .lbLn{display:flex;justify-content:center;width:100%}
 .site .sHeroTxt h1 .lbLi{white-space:nowrap;flex:none}
@@ -11,8 +14,12 @@
     const out=[]; let top=null; h1.querySelectorAll(".lbW").forEach(s=>{ const t=s.offsetTop; if(top===null||Math.abs(t-top)>4){ out.push([]); top=t; } out[out.length-1].push(s.textContent); });
     h1.innerHTML=out.map(l=>`<span class="lbLn"><span class="lbLi">${l.join(" ").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</span></span>`).join(""); h1.setAttribute("aria-label",txt); h1.classList.add("lbLines"); h1.classList.remove("lbMeasure"); };
   const hold=()=>{ const root=document.getElementById("siteRoot"); if(!root||!root.classList.contains("th-lumen")) return; const h1=root.querySelector(".sHeroTxt h1"); if(!h1) return;
-    root.classList.add("lbHold"); let done=false; const go=()=>{ if(done) return; done=true; try{ lines(h1); }catch(e){} requestAnimationFrame(()=>root.classList.remove("lbHold")); };
-    const fr=document.fonts&&document.fonts.ready; if(fr&&document.fonts.status!=="loaded") fr.then(go); else go(); setTimeout(go,1500); };
+    root.classList.add("lbHold"); let done=false; const bg=root.querySelector(".sHero .lmBg img");
+    const imgOk=()=>!bg||(bg.complete&&bg.naturalWidth>0);
+    const go=()=>{ if(done) return; done=true; try{ lines(h1); }catch(e){} if(!imgOk()&&bg){ root.classList.add("lbImgWait"); const rel=()=>requestAnimationFrame(()=>root.classList.remove("lbImgWait")); bg.addEventListener("load",()=>{ (bg.decode?bg.decode().catch(()=>{}):Promise.resolve()).then(rel); },{once:true}); bg.addEventListener("error",rel,{once:true}); } requestAnimationFrame(()=>root.classList.remove("lbHold")); };
+    const fontP=(document.fonts&&document.fonts.status!=="loaded")?document.fonts.ready:Promise.resolve();
+    const imgP=imgOk()?(bg&&bg.decode?bg.decode().catch(()=>{}):Promise.resolve()):new Promise(r=>{ bg.addEventListener("load",()=>{ (bg.decode?bg.decode().catch(()=>{}):Promise.resolve()).then(r); },{once:true}); bg.addEventListener("error",r,{once:true}); });
+    Promise.all([fontP,imgP]).then(go); setTimeout(go,2500); };
   if(typeof renderSite==="function"){ const _r=renderSite; renderSite=function(){ const r=_r.apply(this,arguments); try{ hold(); }catch(e){ console.warn(e); } return r; }; }
 })();
 /* 發布前補基本資料

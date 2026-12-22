@@ -1,0 +1,4 @@
+/* 477：一打開就是深色＋金線，不再白屏。網頁很大、第一次打開要下載一陣子，以前要等整頁跑完才有畫面（中間是白的）。現在頁面最前面就先放一層深色底和開場那條金線，程式準備好後再淡掉，接上原本的開場。 */
+(function(){ const off=()=>{ const b=document.getElementById("lbBoot"); if(!b||b.classList.contains("off")) return; b.classList.add("off"); setTimeout(()=>b.remove(),450); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(off),{once:true}); else requestAnimationFrame(off); })();
+/* 發布前補基本資料

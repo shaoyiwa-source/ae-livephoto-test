@@ -1,0 +1,8 @@
+/* 473：開場改成一路順順亮起來。原本畫先用濾鏡從暗慢慢調亮（手機上很吃力），3.2 秒後才開始慢慢推近，推近一開始會突然放大一點，看起來像卡住一下。改成：畫從暗處淡入（只動透明度，手機很輕鬆），推近從第一秒就同時慢慢開始，中間不再有停頓。 */
+(function(){ const st=document.createElement("style"); st.id="lb473Css"; st.textContent=`
+@keyframes lb473Up{from{opacity:.12}to{opacity:1}}
+.site.th-lumen .sHero .lmBg img{filter:saturate(1.1) brightness(.8) contrast(1.03)!important;animation:lb473Up 3s cubic-bezier(.16,1,.3,1) both,lmKen 40s ease-in-out infinite alternate both!important;will-change:transform,opacity}
+.site.th-lumen.lmStill .sHero .lmBg img{animation:lb473Up 1.2s ease both!important}
+@media (prefers-reduced-motion:reduce){.site.th-lumen .sHero .lmBg img{animation:none!important}}
+`; document.head.appendChild(st); })();
+/* 發布前補基本資料

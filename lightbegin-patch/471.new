@@ -19,29 +19,31 @@ function route(S){ const R=S.vs.length, pts=[]; let k, x;
   if(Math.random()<.55){ const nx=Math.min(S.R,x+(S.R-x)*(.3+Math.random()*.7)); if(nx>x+1) pts.push([nx,S.ys[k]]); }
   return pts.length>1?pts:null; }
 function attach(sec,mode){ const wall=sec.querySelector(".tvWall"); if(!wall) return; const old=wall.querySelector(".tvFlow"); if(old) old.remove(); if(sec._flowStop) sec._flowStop();
-  if(mode==="off") return;
+  if(mode==="off"){ wall.classList.remove("flowOn"); return; }
   const svg=document.createElementNS(NS,"svg"); svg.setAttribute("class","tvFlow"); svg.setAttribute("aria-hidden","true"); wall.appendChild(svg);
-  let S=null, live=false, timer=0, n=0, hue=Math.random()*360; const phone=innerWidth<=640, MAX=phone?2:4;
+  let S=null, live=false, timer=0, n=0, hue=Math.random()*360; const phone=innerWidth<=640, MAX=phone?3:5; wall.classList.add("flowOn");
   const still=()=>{ const root=sec.closest(".site"); return RM()||(root&&root.classList.contains("lmStill")); };
   const measure=()=>{ S=seams(wall); if(S) svg.setAttribute("viewBox",`0 0 ${S.W} ${S.H}`); };
   const spawn=()=>{ if(!S||n>=MAX) return; let pts=route(S); if(!pts) return; if(Math.random()<.3) pts=pts.reverse();
     const d="M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L"); const sc=Math.max(.45,Math.min(1.2,S.W/1240));
     const g=document.createElementNS(NS,"g"); const id="tvG"+Math.random().toString(36).slice(2,8);
-    let c1,c2; if(mode==="gold"){ c1="hsl(44 78% 78%)"; c2="hsl(36 60% 62%)"; } else { hue=(hue+67+Math.random()*80)%360; const h2=(hue+60+Math.random()*50)%360; c1=`hsl(${hue.toFixed(0)} 82% 72%)`; c2=`hsl(${h2.toFixed(0)} 82% 70%)`; }
+    let c1,c2; if(mode==="gold"){ c1="hsl(44 78% 78%)"; c2="hsl(36 60% 62%)"; } else { hue=(hue+67+Math.random()*80)%360; const h2=(hue+60+Math.random()*50)%360; c1=`hsl(${hue.toFixed(0)} 92% 74%)`; c2=`hsl(${h2.toFixed(0)} 92% 72%)`; }
     const a=pts[0], b=pts[pts.length-1];
     g.innerHTML=`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`;
-    const layers=[[420*sc,2,.16],[230*sc,8,.14],[140*sc,3.4,.5],[60*sc,1.6,.95]];
+    const layers=[[480*sc,3,.22],[260*sc,16,.2],[150*sc,6,.6],[70*sc,2.4,1]];
     const ps=layers.map(([len,w,o])=>{ const p=document.createElementNS(NS,"path"); p.setAttribute("d",d); p.setAttribute("fill","none"); p.setAttribute("stroke",`url(#${id})`); p.setAttribute("stroke-width",w); p.setAttribute("stroke-opacity",o); p.setAttribute("stroke-linecap","round"); p.setAttribute("stroke-linejoin","round"); p.setAttribute("vector-effect","non-scaling-stroke"); g.appendChild(p); return [p,len]; });
     svg.appendChild(g); n++;
-    const P=ps[0][0].getTotalLength(); const tail=420*sc; const dur=Math.max(5000,(P+tail)/(S.W/(phone?7.5:9.5))*1000);
+    const P=ps[0][0].getTotalLength(); const tail=480*sc; const dur=Math.max(5000,(P+tail)/(S.W/(phone?7.5:9.5))*1000);
     let left=ps.length; ps.forEach(([p,len])=>{ p.style.strokeDasharray=`${len} ${P+tail+len}`; const an=p.animate([{strokeDashoffset:len},{strokeDashoffset:-P}],{duration:dur,easing:"cubic-bezier(.45,.05,.55,.95)",fill:"forwards"}); an.onfinish=()=>{ if(--left===0){ g.remove(); n--; } }; });
     g.animate([{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.9},{opacity:0}],{duration:dur,fill:"forwards"}); };
-  const tick=()=>{ clearTimeout(timer); if(!live||document.hidden||still()){ timer=setTimeout(tick,2500); return; } spawn(); timer=setTimeout(tick,(phone?2600:1700)+Math.random()*(phone?3200:2600)); };
+  const tick=()=>{ clearTimeout(timer); if(!live||document.hidden||still()){ timer=setTimeout(tick,2500); return; } spawn(); timer=setTimeout(tick,(phone?2000:1300)+Math.random()*(phone?2600:2200)); };
   measure(); const ro="ResizeObserver" in window?new ResizeObserver(()=>{ clearTimeout(ro._t); ro._t=setTimeout(()=>{ svg.querySelectorAll("g").forEach(g=>g.remove()); n=0; measure(); },250); }):null; if(ro) ro.observe(wall);
   const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{ const was=live; live=e.isIntersecting; if(live&&!was){ if(!S) measure(); spawn(); setTimeout(spawn,900); tick(); } }),{threshold:.15}):null; if(io) io.observe(sec); else { live=true; tick(); }
   sec._flowStop=()=>{ clearTimeout(timer); if(io) io.disconnect(); if(ro) ro.disconnect(); }; }
 const st=document.createElement("style"); st.id="lb471Css"; st.textContent=`.site .tvFlow{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
-.site.lmStill .tvFlow{display:none}`; document.head.appendChild(st);
+.site.lmStill .tvFlow{display:none}
+.site .tvWall.flowOn{gap:8px;padding:8px;background:#020203}.site .tvWall.flowOn .tvRow{gap:8px}.site .tvWall.flowOn .tvT{border-radius:1px}
+@media (max-width:640px){.site .tvWall.flowOn{gap:5px;padding:5px}.site .tvWall.flowOn .tvRow{gap:5px}}`; document.head.appendChild(st);
 if(typeof renderSite==="function"){ const _r=renderSite; renderSite=function(v){ const r=_r.apply(this,arguments); try{ const root=document.getElementById("siteRoot"), sec=root&&root.querySelector("#tvwall"); if(sec){ const x=(v&&v.about&&v.about.ext&&typeof v.about.ext==="object")?v.about.ext:{}; attach(sec,["gold","off"].includes(x.tvwLight)?x.tvwLight:"led"); } }catch(e){ console.warn(e); } return r; }; }
 /* 停掉作品牆時一起停流光 */
 if(typeof sitePreviewClose==="function"){ const _c=sitePreviewClose; sitePreviewClose=function(){ const w=document.querySelector("#siteRoot #tvwall"); if(w&&w._flowStop) w._flowStop(); return _c.apply(this,arguments); }; }

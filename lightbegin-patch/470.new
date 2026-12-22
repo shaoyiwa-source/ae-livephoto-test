@@ -6,6 +6,8 @@
 .site.th-lumen.lb470 .lb470h{opacity:0}
 .site.th-lumen.lb470 .lb470h.on{animation:lb470In 2.4s .1s cubic-bezier(.16,1,.3,1) both}
 .site.th-lumen .sX>.sKicker:empty{display:none}
+.site.th-lumen .sX>.sKicker,.site.th-lumen .sTvw>.sKicker,.site.th-lumen .sTvw>.tvLead{text-align:center}
+.site.th-lumen .sTvw .tvBar{justify-content:center;display:flex}
 .site.th-lumen .sX>h2,.site.th-lumen .sContact>h2{text-align:center;margin-left:auto!important;margin-right:auto!important}
 .site.th-lumen .sAbout h2::after{margin-left:0!important;background:linear-gradient(90deg,var(--acc),transparent)!important;transform-origin:left}
 .site.th-lumen .sX>h2::after,.site.th-lumen .sContact>h2::after,.site.th-lumen .sAbout h2::after{content:"";display:block;width:min(200px,46vw);height:1px;margin:22px auto 0;background:linear-gradient(90deg,transparent,var(--acc),transparent);transform:scaleX(0);transition:transform 2s .6s cubic-bezier(.16,1,.3,1)}

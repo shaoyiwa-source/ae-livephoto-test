@@ -182,7 +182,7 @@ function vLook(){ const t=TYPES[D.type]; if(!D.look.sec.length&&t) D.look.sec=t.
   <div class="bfChecks">${Object.keys(SEC_ALL).map(k=>`<label class="bfCk"><input type="checkbox" data-sec="${k}" ${D.look.sec.includes(k)?"checked":""}>${k==="list"&&t?P(t.lists[0].n):P(SEC_ALL[k])}</label>`).join("")}</div>`; }
 function itemHtml(L,it,i){ return `<div class="bfItem" data-list="${L.k}" data-i="${i}"><div class="bfItemH"><b>${P(L.one)} ${i+1}</b><button type="button" data-del="${L.k}:${i}">${T("刪除","Delete")}</button></div>
    ${L.photo?`<div class="bfItemPh">${it.photo?`<div class="bfPh" data-up="${esc(it.photo)}" style="background-image:url('${phUrl(it.photo)}')">${UP[it.photo]?`<span class="bfSt"></span>`:""}</div>`:""}<label class="bfUpBtn">${svg('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/>')}<span>${it.photo?T("換照片","Change photo"):T("加照片","Add photo")}</span><input type="file" accept="image/*" data-iph="${L.k}:${i}"></label></div>`:""}
-   <div class="bfGrid2">${L.cols.map(c=>{ const p=`lists.${L.k}.${i}.${c[0]}`, lab=P(c[1]); const wide=c[3]==="ta"||c[0]==="name";
+   <div class="bfGrid2">${L.cols.slice().sort((a,b)=>(b[0]==="name")-(a[0]==="name")).map(c=>{ const p=`lists.${L.k}.${i}.${c[0]}`, lab=P(c[1]); const wide=c[3]==="ta"||c[0]==="name";
      const el=c[3]==="ta"?ta(p,"",600):c[3]==="sel"?`<select data-b="${p}"><option value="">—</option>${c[4].map(o=>`<option value="${esc(o[0])}" ${get(p)===o[0]?"selected":""}>${P(o)}</option>`).join("")}</select>`:inp(p,"","text",c[0]==="name"?60:120);
      return field(lab,el,{cls:wide?"bfWide":"",req:c[2]}); }).join("")}</div></div>`; }
 function vContent(){ const t=TYPES[D.type]; if(!t) return "";
@@ -219,17 +219,17 @@ function vContact(){ const t=TYPES[D.type]||{}; const hasHours=t.extra&&t.extra.
   <h2>${T("想要哪一種方案","Which plan interests you")}</h2>
   <div class="bfChecks bfCol1">${PLANS.map(p=>`<label class="bfCk"><input type="radio" name="bfPlan" data-radio="plan" value="${p[0]}" ${D.plan===p[0]?"checked":""}><span>${P(p[1])}<br><small style="color:var(--mu)">${P(p[2])}</small></span></label>`).join("")}</div>
   <h2>${T("其他想說的","Anything else")}</h2>${ta("note",T("例：希望過年前上線、想要有會員功能","e.g. need it live before New Year, want member login"),1500)}`; }
-function revRow(k,v){ return `<dt>${k}</dt><dd>${v?esc(v):`<span class="bfMiss">${T("未填","—")}</span>`}</dd>`; }
+function revRow(k,v,req,raw){ return `<dt>${k}</dt><dd>${v?(raw?v:esc(v)):req?`<span class="bfMiss">${T("必填，還沒填","Required")}</span>`:`<span style="color:var(--mu)">${T("沒填，之後可以補","Not yet")}</span>`}</dd>`; }
 function vReview(){ const t=TYPES[D.type]||{}; const c=D.contact;
   const cnt=Object.values(D.lists).reduce((a,b)=>a+b.length,0), phs=Object.values(D.lists).reduce((a,b)=>a+b.filter(x=>x.photo).length,0)+D.photos.length;
   const pay=(PAYS.find(p=>p[0]===D.pay.want)||[0,""])[1], plan=(PLANS.find(p=>p[0]===D.plan)||[0,""])[1];
   return `<h1>${T("最後確認","Review")}</h1><p class="bfLead">${T("看一下有沒有漏的，送出後我們直接開始做。","Check everything, then send. We'll start right away.")}</p>
-  <div class="bfRev"><h3>${T("網站類型","Type")}<button type="button" data-go="0">${T("修改","Edit")}</button></h3><dl>${revRow(T("類型","Type"),t.n?P(t.n):"")}</dl></div>
-  <div class="bfRev"><h3>${T("品牌","Brand")}<button type="button" data-go="1">${T("修改","Edit")}</button></h3><dl>${revRow(T("名稱","Name"),D.brand.name)}${revRow(T("一句話","Intro"),D.brand.tagline)}${revRow("Logo",D.brand.logo?T("已上傳","Uploaded"):"")}</dl></div>
-  <div class="bfRev"><h3>${T("樣子","Look")}<button type="button" data-go="2">${T("修改","Edit")}</button></h3><dl>${revRow(T("感覺","Feel"),D.look.feel.map(f=>P(FEELS.find(x=>x[0]===f)||f)).join("、"))}${revRow(T("風格","Style"),P((SKINS.find(s=>s[0]===D.look.skin)||[0,""])[1]))}${revRow(T("品牌色","Color"),D.look.colorNone?T("幫我配","Pick for me"):D.look.color)}${revRow(T("參考網站","References"),D.look.refs.filter(r=>r.url).map(r=>r.url).join("\n"))}</dl></div>
+  <div class="bfRev"><h3>${T("網站類型","Type")}<button type="button" data-go="0">${T("修改","Edit")}</button></h3><dl>${revRow(T("類型","Type"),t.n?P(t.n):"",1)}</dl></div>
+  <div class="bfRev"><h3>${T("品牌","Brand")}<button type="button" data-go="1">${T("修改","Edit")}</button></h3><dl>${revRow(T("名稱","Name"),D.brand.name,1)}${revRow(T("一句話","Intro"),D.brand.tagline)}${revRow("Logo",D.brand.logo?T("已上傳","Uploaded"):"")}</dl></div>
+  <div class="bfRev"><h3>${T("樣子","Look")}<button type="button" data-go="2">${T("修改","Edit")}</button></h3><dl>${revRow(T("感覺","Feel"),D.look.feel.map(f=>P(FEELS.find(x=>x[0]===f)||f)).join("、"))}${revRow(T("風格","Style"),P((SKINS.find(s=>s[0]===D.look.skin)||[0,""])[1]))}${revRow(T("品牌色","Color"),D.look.colorNone?T("幫我配","Pick for me"):D.look.color?`<i style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;background:${esc(D.look.color)};margin-right:6px"></i>${esc(D.look.color)}`:"",0,1)}${revRow(T("參考網站","References"),D.look.refs.filter(r=>r.url).map(r=>r.url).join("\n"))}</dl></div>
   <div class="bfRev"><h3>${T("內容","Content")}<button type="button" data-go="3">${T("修改","Edit")}</button></h3><dl>${(t.lists||[]).map(L=>revRow(P(L.n),(D.lists[L.k]||[]).length?`${(D.lists[L.k]||[]).length} ${T("項","items")}`:"")).join("")}</dl></div>
   <div class="bfRev"><h3>${T("照片","Photos")}<button type="button" data-go="4">${T("修改","Edit")}</button></h3><dl>${revRow(T("張數","Count"),phs?String(phs):"")}</dl></div>
-  <div class="bfRev"><h3>${T("聯絡與付款","Contact & payment")}<button type="button" data-go="5">${T("修改","Edit")}</button></h3><dl>${revRow(T("聯絡人","Name"),c.person)}${revRow("Email",c.email)}${revRow(T("付款","Payment"),pay?P(pay):"")}${revRow(T("方案","Plan"),plan?P(plan):"")}</dl></div>
+  <div class="bfRev"><h3>${T("聯絡與付款","Contact & payment")}<button type="button" data-go="5">${T("修改","Edit")}</button></h3><dl>${revRow(T("聯絡人","Name"),c.person,1)}${revRow("Email",c.email,1)}${revRow(T("付款","Payment"),pay?P(pay):"")}${revRow(T("方案","Plan"),plan?P(plan):"")}</dl></div>
   <p class="bfErr hide" id="bfSendErr"></p>`; }
 function vDone(){ const link=`${location.origin}/?brief=${ID}&k=${encodeURIComponent(K)}`;
   return `<div class="bfDone"><div class="bfRing">${svg('<path d="M5 12l5 5 9-10"/>')}</div><p class="bfKick">Received</p><h1>${T("收到了，謝謝你！","Got it — thank you!")}</h1>

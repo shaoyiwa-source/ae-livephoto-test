@@ -67,6 +67,9 @@ html.lbBriefOn body>*:not(#lbBrief){display:none!important}
 #lbBrief .bfUp{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 #lbBrief .bfUpBtn{display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--g2);background:rgba(233,201,115,.05);color:var(--g);border-radius:12px;padding:12px 16px;cursor:pointer;font-size:14.5px}
 #lbBrief .bfUpBtn input{display:none}
+#lbBrief .bfUpBtn{white-space:nowrap}
+#lbBrief .bfUpBtn svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#lbBrief .bfF>span{white-space:normal}
 #lbBrief .bfLogo{width:76px;height:76px;border-radius:12px;border:1px solid var(--ln);background:#1a1813 center/contain no-repeat}
 #lbBrief .bfPhotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 @media(min-width:620px){#lbBrief .bfPhotos{grid-template-columns:repeat(5,1fr)}}
@@ -93,7 +96,7 @@ html.lbBriefOn body>*:not(#lbBrief){display:none!important}
 #lbBrief .bfImport p{margin:0 0 10px;font-size:14px;color:#ddd4c1}
 #lbBrief .bfImport textarea{min-height:80px;font-size:14px}
 #lbBrief .bfMsg{font-size:13.5px;color:var(--g);margin:8px 0 0}
-#lbBrief .bfHuman{display:flex;gap:12px;align-items:flex-start;margin:34px 0 0;padding:14px 16px;border-radius:14px;border:1px solid var(--ln);background:var(--pn);font-size:14px;color:#d9d0bc}
+#lbBrief .bfHuman{text-align:left;display:flex;gap:12px;align-items:flex-start;margin:34px 0 0;padding:14px 16px;border-radius:14px;border:1px solid var(--ln);background:var(--pn);font-size:14px;color:#d9d0bc}
 #lbBrief .bfHuman svg{flex:none;width:22px;height:22px;stroke:var(--g);fill:none;stroke-width:1.5;margin-top:1px}
 #lbBrief .bfHuman a{color:var(--g)}
 #lbBrief .bfFoot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(180deg,rgba(12,11,9,0),rgba(12,11,9,.94) 32%);padding:22px 20px calc(14px + env(safe-area-inset-bottom))}

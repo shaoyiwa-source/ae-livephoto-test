@@ -44,7 +44,11 @@ const LOG=[];
  await p.click('#bfBuild'); await p.waitForTimeout(1500); await shot('b0');
  const ok=await p.waitForSelector('#lbBriefBanner',{timeout:240000}).then(()=>1).catch(()=>0);
  await shot('b1'); await p.waitForTimeout(1500);
- const vals=await p.evaluate(()=>({title:(document.getElementById('fTitle')||{}).value,artist:(document.getElementById('fArtist')||{}).value,tag:(document.getElementById('aTag')||{}).value,bio:(document.getElementById('aBio')||{}).value,ig:(document.getElementById('aIg')||{}).value,tpl:typeof ABOUT==='object'&&ABOUT.ext&&ABOUT.ext.tpl,works:typeof S==='object'&&S.works&&S.works.map(w=>[w.title,w.price,w.sec].join('|')),ov:!!document.getElementById('lbBuildOv'),txt:(document.getElementById('lbBuildOv')||{}).innerText}));
+ const vals=await p.evaluate(()=>{ const o={}; try{o.tA=typeof ABOUT; o.ext=JSON.stringify(ABOUT.ext||null).slice(0,600); o.th=ABOUT.th;}catch(e){o.eA=e.message}
+   try{o.tS=typeof S; o.works=S.works.map(w=>[w.title,w.price,w.sec,w.med].join('|'));}catch(e){o.eS=e.message}
+   for(const id of ['fTitle','fArtist','aTag','aBio','aIg','aMail','aColor']){ const e=document.getElementById(id); o[id]=e&&e.value; }
+   try{o.logo=!!(document.getElementById('aLogo').files||[]).length; o.logoPv=(document.getElementById('aLogoPv')||{}).outerHTML.slice(0,200);}catch(e){}
+   const g=document.getElementById('vGallery'); o.gal=g&&g.innerText.replace(/\s+/g,' ').slice(0,1200); o.ov=!!document.getElementById('lbBuildOv'); return o; });
  await shot('b2',true);
  console.log(JSON.stringify({ok,vals,LOG:LOG.slice(0,40),errs:errs.slice(0,20)},null,1));
  await b.close(); process.exit(0);

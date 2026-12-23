@@ -44,7 +44,7 @@ css.textContent=[
 ".lbRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:380px){.lbRow{grid-template-columns:1fr}}",
 ".lbBtn{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:999px;background:linear-gradient(135deg,#f3e2b3,#d8bf86 55%,#9c7d45);color:#1a140c;font:600 16px/1 'Noto Serif TC',serif;letter-spacing:.12em;cursor:pointer}",
 ".lbBtn[disabled]{opacity:.55;cursor:default}",
-".lbGhost{background:none;border:1px solid rgba(216,191,134,.45);color:#f3e2b3;border-radius:999px;padding:9px 14px;font:14px/1 inherit;font-family:inherit;cursor:pointer}",
+".lbGhost{background:none;border:1px solid rgba(216,191,134,.45);color:#f3e2b3;border-radius:999px;padding:9px 14px;font-family:inherit;font-size:13.5px;font-weight:400;line-height:1;cursor:pointer}",
 ".lbErr{color:#ffb4a2;font-size:14px;margin-top:10px;min-height:1em}",
 ".lbNote{color:#a99c80;font-size:12.5px;margin-top:12px;line-height:1.6}",
 ".lbShots{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.lbShots img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid rgba(216,191,134,.35)}",
@@ -83,7 +83,7 @@ var box=el('<div id="lbSup" translate="no" hidden role="dialog" aria-modal="true
 function mount(){ if(!tab.isConnected) document.body.appendChild(tab); if(!box.isConnected) document.body.appendChild(box); }
 var body=box.querySelector(".lbBody"),foot=box.querySelector(".lbFoot"),ttl=box.querySelector(".lbH b");
 var view="home",cur=null,shots=[],busy=false,draft={};
-function label(){ tab.textContent=T("我要反映","Feedback"); tab.setAttribute("aria-label",T("我要反映：問題或建議","Report a problem or give feedback")); }
+function label(){ var x=box.querySelector(".lbX"); if(x) x.setAttribute("aria-label",T("關閉","Close")); tab.textContent=T("我要反映","Feedback"); tab.setAttribute("aria-label",T("我要反映：問題或建議","Report a problem or give feedback")); }
 function open(){ mount(); box.hidden=false; document.documentElement.style.overflow="hidden"; render(); }
 function close(){ saveDraft(); box.hidden=true; document.documentElement.style.overflow=""; }
 tab.addEventListener("click",function(){ draft.ctx=pageCtx(); draft.autoPage=draft.ctx.heading; view=myCases().length?"home":"form"; open(); });
@@ -112,7 +112,7 @@ function renderForm(){
    '<p class="lbIntro">'+esc(T("請盡量寫詳細：做了哪些步驟、看到什麼畫面。寫得越清楚，我們越快幫你處理好。","Please give as much detail as you can: what you did and what you saw. The clearer it is, the faster we can fix it."))+'</p>'+
    '<label>'+esc(T("問題描述","What happened"))+' <i>*</i></label><textarea name="d" required maxlength="3000" placeholder="'+esc(T("例如：按了「免費發布」之後一直轉圈，等了 3 分鐘還是沒有完成","e.g. After tapping Publish it kept spinning for 3 minutes"))+'"></textarea>'+
    '<label>'+esc(T("發生在哪一頁","Which page"))+'</label><input name="p" maxlength="200" placeholder="'+esc(T("例如：拍照頁、整理照片、付款、我的網站","e.g. photo upload, payment, my site"))+'">'+
-   '<div class="lbHint">'+esc(T("已幫你帶入目前畫面，可以改。","We filled in the page you were on. You can change it."))+'</div>'+
+   '<div class="lbHint">'+esc(T("不確定也沒關係，系統已經記下你剛剛在的畫面。","Not sure? That's fine. We've noted the screen you were on."))+'</div>'+
    '<label>'+esc(T("希望怎麼處理","How would you like us to handle it"))+'</label><textarea class="lbSm" name="w" maxlength="1000" placeholder="'+esc(T("例如：希望幫我把網站恢復、想知道怎麼改","e.g. please restore my site / tell me how to change it"))+'"></textarea>'+
    '<div class="lbRow"><div><label>'+esc(T("聯絡電話","Phone"))+'</label><input name="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="40"></div>'+
    '<div><label>Email</label><input name="em" type="email" inputmode="email" autocomplete="email" maxlength="160"></div></div>'+
@@ -124,7 +124,7 @@ function renderForm(){
    '<button class="lbBtn" type="submit">'+esc(T("送出反映單","Send report"))+'</button>'+
    '<p class="lbNote">'+esc(T("電話和 Email 只有萌盛光綻負責人看得到，只用來聯絡你這件事。送出後客服會先回覆你。","Only the LightBegin owner can see your phone and email, and they're used only for this report. Our support assistant replies first."))+'</p></form>';
   var f=body.querySelector("form");
-  f.d.value=draft.d||""; f.p.value=draft.p!=null?draft.p:(draft.autoPage||""); f.w.value=draft.w||""; f.ph.value=draft.ph||""; f.em.value=draft.em!=null?draft.em:myEmail(); f.ct.value=draft.ct||""; f.sid.value=sid||"";
+  f.d.value=draft.d||""; f.p.value=draft.p||""; f.w.value=draft.w||""; f.ph.value=draft.ph||""; f.em.value=draft.em!=null?draft.em:myEmail(); f.ct.value=draft.ct||""; f.sid.value=sid||"";
   var sh=body.querySelector(".lbShots");
   function drawShots(){ sh.innerHTML=shots.map(function(s){return '<img alt="" src="'+s+'">';}).join(""); }
   drawShots();

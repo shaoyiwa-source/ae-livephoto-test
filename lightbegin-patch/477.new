@@ -1,4 +1,7 @@
 /* 477：一打開就是深色＋金線，不再白屏。網頁很大、第一次打開要下載一陣子，以前要等整頁跑完才有畫面（中間是白的）。現在頁面最前面就先放一層深色底和開場那條金線，程式準備好後再淡掉，接上原本的開場。 */
-(function(){ const off=()=>{ const b=document.getElementById("lbBoot"); if(!b||b.classList.contains("off")) return; b.classList.add("off"); setTimeout(()=>b.remove(),450); };
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(off),{once:true}); else requestAnimationFrame(off); })();
+(function(){ const off=()=>{ if(window.__lbBootDone) return window.__lbBootDone(); /* 478：先把百分比走到 100% 再淡出 */ const b=document.getElementById("lbBoot"); if(!b||b.classList.contains("off")) return; b.classList.add("off"); setTimeout(()=>b.remove(),450); };
+  /* 478：作品網站頁要等「網站畫出來、開場背景畫載好」才走到 100%，不然百分比結束後還會黑一陣子 */
+  const isSite=/^\/@/.test(location.pathname)||/^#(@|x)/.test(location.hash)||!!window.__SITE_ID;
+  const ready=()=>{ if(!isSite) return off(); const t0=Date.now(); const chk=()=>{ const r=document.getElementById("siteRoot"); const bgI=r&&r.querySelector(".sHero .lmBg img"); const drawn=r&&r.childElementCount>0&&!r.classList.contains("lbHold")&&!r.classList.contains("lbImgWait")&&(!r.classList.contains("th-lumen")||!bgI||(bgI.complete&&bgI.naturalWidth>0)); if(drawn||document.querySelector(".sMiss")||Date.now()-t0>12000) return requestAnimationFrame(off); setTimeout(chk,80); }; chk(); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(ready),{once:true}); else requestAnimationFrame(ready); })();
 /* 發布前補基本資料

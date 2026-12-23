@@ -78,8 +78,8 @@ css.textContent=[
 ].join("\n");
 document.head.appendChild(css);
 
-var tab=el('<button id="lbSupTab" type="button" translate="no" hidden></button>');
-var box=el('<div id="lbSup" translate="no" hidden role="dialog" aria-modal="true"><div class="lbW"><div class="lbH"><b></b><button class="lbX" type="button" aria-label="close">×</button></div><div class="lbBody"></div><div class="lbFoot"></div></div></div>');
+var tab=el('<button id="lbSupTab" type="button" translate="no" data-noi18n hidden></button>');
+var box=el('<div id="lbSup" translate="no" data-noi18n hidden role="dialog" aria-modal="true"><div class="lbW"><div class="lbH"><b></b><button class="lbX" type="button" aria-label="close">×</button></div><div class="lbBody"></div><div class="lbFoot"></div></div></div>');
 function mount(){ if(!tab.isConnected) document.body.appendChild(tab); if(!box.isConnected) document.body.appendChild(box); }
 var body=box.querySelector(".lbBody"),foot=box.querySelector(".lbFoot"),ttl=box.querySelector(".lbH b");
 var view="home",cur=null,shots=[],busy=false,draft={};
@@ -187,7 +187,7 @@ window.addEventListener("hashchange",function(){ if(/^#lb-cases/.test(location.h
 var adm=null,admTab="tier2",admData=null;
 function okey(){ try{ return localStorage.getItem("lb_owner_key")||""; }catch(e){ return ""; } }
 function admin(){
-  if(!adm){ adm=el('<div id="lbAdm" translate="no"><div class="lbA"></div></div>'); document.body.appendChild(adm); }
+  if(!adm){ adm=el('<div id="lbAdm" translate="no" data-noi18n><div class="lbA"></div></div>'); document.body.appendChild(adm); }
   adm.hidden=false; document.documentElement.style.overflow="hidden";
   if(!okey()) return admLogin(); admLoad();
 }

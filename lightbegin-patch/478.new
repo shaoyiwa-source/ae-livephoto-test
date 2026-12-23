@@ -123,18 +123,18 @@ function renderForm(){
    '<div class="lbErr" role="alert"></div>'+
    '<button class="lbBtn" type="submit">'+esc(T("送出反映單","Send report"))+'</button>'+
    '<p class="lbNote">'+esc(T("電話和 Email 只有萌盛光綻負責人看得到，只用來聯絡你這件事。送出後客服會先回覆你。","Only the LightBegin owner can see your phone and email, and they're used only for this report. Our support assistant replies first."))+'</p></form>';
-  var f=body.querySelector("form");
-  f.d.value=draft.d||""; f.p.value=draft.p||""; f.w.value=draft.w||""; f.ph.value=draft.ph||""; f.em.value=draft.em!=null?draft.em:myEmail(); f.ct.value=draft.ct||""; f.sid.value=sid||"";
+  var f=body.querySelector("form"),F=function(n){return f.querySelector('[name="'+n+'"]');};
+  F("d").value=draft.d||""; F("p").value=draft.p||""; F("w").value=draft.w||""; F("ph").value=draft.ph||""; F("em").value=draft.em!=null?draft.em:myEmail(); F("ct").value=draft.ct||""; F("sid").value=sid||"";
   var sh=body.querySelector(".lbShots");
   function drawShots(){ sh.innerHTML=shots.map(function(s){return '<img alt="" src="'+s+'">';}).join(""); }
   drawShots();
-  f.f.onchange=function(){ var fs=[].slice.call(f.f.files||[]).slice(0,3-shots.length); Promise.all(fs.map(shrink)).then(function(r){ shots=shots.concat(r).slice(0,3); drawShots(); }).catch(function(){}); f.f.value=""; };
+  F("f").onchange=function(){ var fs=[].slice.call(F("f").files||[]).slice(0,3-shots.length); Promise.all(fs.map(shrink)).then(function(r){ shots=shots.concat(r).slice(0,3); drawShots(); }).catch(function(){}); F("f").value=""; };
   f.onsubmit=function(e){ e.preventDefault(); if(busy) return; saveDraft();
     var err=body.querySelector(".lbErr"); err.textContent="";
     var d=(draft.d||"").trim(),ph=(draft.ph||"").trim(),em=(draft.em||"").trim();
-    if(d.length<5){ err.textContent=T("請描述一下發生了什麼事（至少幾個字）。","Please describe what happened."); f.d.focus(); return; }
-    if(!ph&&!em){ err.textContent=T("請留下電話或 Email，我們才能聯絡你。","Please leave a phone number or email so we can reach you."); f.ph.focus(); return; }
-    if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ err.textContent=T("Email 格式好像不對，再看一下。","That email doesn't look right."); f.em.focus(); return; }
+    if(d.length<5){ err.textContent=T("請描述一下發生了什麼事（至少幾個字）。","Please describe what happened."); F("d").focus(); return; }
+    if(!ph&&!em){ err.textContent=T("請留下電話或 Email，我們才能聯絡你。","Please leave a phone number or email so we can reach you."); F("ph").focus(); return; }
+    if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ err.textContent=T("Email 格式好像不對，再看一下。","That email doesn't look right."); F("em").focus(); return; }
     busy=true; var b=f.querySelector(".lbBtn"); b.disabled=true; b.textContent=T("送出中…","Sending…");
     rpc("lb_case_create",{p:{description:d,page:draft.p||"",wish:draft.w||"",phone:ph,email:em,contact_time:draft.ct||"",site_id:draft.sid||"",lang:en()?"en":"zh",page_ctx:draft.ctx||pageCtx(),shots:shots}}).then(function(r){
       busy=false;
@@ -196,7 +196,7 @@ function admLogin(msg){
   var A=adm.querySelector(".lbA");
   A.innerHTML='<div style="display:flex;align-items:center"><h1 style="flex:1">萌盛光綻・客服案件後台</h1><button class="lbX" data-x type="button">×</button></div><p class="lbIntro">只有 Owner 能看。請輸入總控台的 Owner 密鑰（只存在這台裝置）。</p><form class="lbF"><input name="k" type="password" autocomplete="current-password" placeholder="Owner 密鑰"><div class="lbErr">'+esc(msg||"")+'</div><button class="lbBtn" type="submit">進入</button></form>';
   A.querySelector("[data-x]").onclick=admClose;
-  A.querySelector("form").onsubmit=function(e){ e.preventDefault(); var k=this.k.value.trim(); if(!k) return; rpc("lb_cases_owner",{p_key:k,p_filter:"tier2",p_limit:1}).then(function(r){ if(r&&r.ok){ try{ localStorage.setItem("lb_owner_key",k); }catch(e){} admLoad(); } else admLogin("密鑰不對。"); }); };
+  A.querySelector("form").onsubmit=function(e){ e.preventDefault(); var k=this.querySelector('[name="k"]').value.trim(); if(!k) return; rpc("lb_cases_owner",{p_key:k,p_filter:"tier2",p_limit:1}).then(function(r){ if(r&&r.ok){ try{ localStorage.setItem("lb_owner_key",k); }catch(e){} admLoad(); } else admLogin("密鑰不對。"); }); };
 }
 var TABS=[["tier2","需要我（第 2 層）"],["to_fix","待修"],["open","未結案"],["done","已修好／結案"],["all","全部"]];
 var STZ={new:"客服處理中",ai_answered:"客服已回覆",to_fix:"待修",escalated:"已升給 Owner",fixed:"已修好",resolved:"已結案",closed:"已結案"};

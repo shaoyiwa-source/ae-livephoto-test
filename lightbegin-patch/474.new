@@ -3,7 +3,8 @@
 .site.lbHold .sHeroTxt,.site.lbHold .sHeroTxt h1{animation-play-state:paused!important;opacity:0!important}
 .site.lbHold .sHero .lmBg img,.site.lbImgWait .sHero .lmBg img{animation-play-state:paused!important;opacity:0!important}
 @keyframes lb474Up{from{opacity:0}to{opacity:1}}
-.site.th-lumen:not(.lmStill) .sHero .lmBg img{animation:lb474Up 2.8s cubic-bezier(.33,0,.2,1) both,lmKen 40s ease-in-out infinite alternate both!important}
+.site.th-lumen:not(.lbGo) .sHero .lmBg img{animation:none!important;opacity:0!important}
+.site.th-lumen.lbGo:not(.lmStill) .sHero .lmBg img{animation:lb474Up 2.8s cubic-bezier(.33,0,.2,1) both,lmKen 40s ease-in-out infinite alternate both!important}
 .site .sHeroTxt h1.lbMeasure{animation:none!important;letter-spacing:.08em!important}
 .site .sHero .sHeroTxt{min-width:0!important}
 .site .sHeroTxt h1.lbLines{contain:inline-size;text-wrap:wrap;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}
@@ -15,15 +16,15 @@
     h1.classList.add("lbMeasure"); h1.innerHTML=words.map(w=>`<span class="lbW">${w.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</span>`).join(" ");
     const out=[]; let top=null; h1.querySelectorAll(".lbW").forEach(s=>{ const t=s.offsetTop; if(top===null||Math.abs(t-top)>4){ out.push([]); top=t; } out[out.length-1].push(s.textContent); });
     const esc=x=>x.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]); h1.innerHTML=out.map(l=>{ const t=[...l.join(" ")], z=t.pop()||""; return `<span class="lbLn"><span class="lbLi">${esc(t.join(""))}<span class="lbLz">${esc(z)}</span></span></span>`; }).join(""); h1.setAttribute("aria-label",txt); h1.classList.add("lbLines"); h1.classList.remove("lbMeasure"); };
-  const hold=()=>{ const root=document.getElementById("siteRoot"); if(!root||!root.classList.contains("th-lumen")) return; const h1=root.querySelector(".sHeroTxt h1"); if(!h1) return;
+  const hold=()=>{ const root=document.getElementById("siteRoot"); if(!root||!root.classList.contains("th-lumen")) return; const h1=root.querySelector(".sHeroTxt h1"); if(!h1){ root.classList.add("lbGo"); return; }
     root.classList.add("lbHold"); let done=false; const bg=root.querySelector(".sHero .lmBg img");
     const imgOk=()=>!bg||(bg.complete&&bg.naturalWidth>0);
-    const go=()=>{ if(done) return; done=true; try{ lines(h1); }catch(e){} if(!imgOk()&&bg){ root.classList.add("lbImgWait"); const rel=()=>requestAnimationFrame(()=>root.classList.remove("lbImgWait")); bg.addEventListener("load",()=>{ (bg.decode?bg.decode().catch(()=>{}):Promise.resolve()).then(rel); },{once:true}); bg.addEventListener("error",rel,{once:true}); } requestAnimationFrame(()=>root.classList.remove("lbHold")); };
-    const fontP=new Promise(res=>{ /* 等網路字型的 CSS 真的到了、標題那幾個字的字型也下載好，才開始；不然 fonts.ready 會在 CSS 還沒到時就先放行，動畫跑到一半才換字型 */
-      const L=[...document.querySelectorAll('link[href*="fonts.googleapis"]')].filter(l=>!l.sheet);
-      Promise.all(L.map(l=>new Promise(r=>{ l.addEventListener("load",()=>setTimeout(r,0),{once:true}); l.addEventListener("error",r,{once:true}); }))).then(()=>{
+    const go=()=>{ if(done) return; done=true; try{ lines(h1); }catch(e){} if(!imgOk()&&bg){ root.classList.add("lbImgWait"); const rel=()=>requestAnimationFrame(()=>{ root.classList.remove("lbImgWait"); root.classList.add("lbGo"); }); bg.addEventListener("load",()=>{ (bg.decode?bg.decode().catch(()=>{}):Promise.resolve()).then(rel); },{once:true}); bg.addEventListener("error",rel,{once:true}); } requestAnimationFrame(()=>{ root.classList.remove("lbHold"); if(imgOk()) root.classList.add("lbGo"); }); };
+    const fontP=new Promise(res=>{ /* 等網路字型的 CSS 到了、標題的字型也下載好才開始（12/23 修：字型連結早就載完時不再空等 2.5 秒） */
+      const t0=Date.now(); const ready=()=>[...document.querySelectorAll('link[href*="fonts.googleapis"]')].some(l=>l.rel==="stylesheet"&&l.sheet);
+      const step=()=>{ if(!ready()&&Date.now()-t0<1800) return setTimeout(step,50);
         if(!document.fonts) return res(); const cs=getComputedStyle(h1); const f=`${cs.fontStyle} ${cs.fontWeight} 40px ${cs.fontFamily}`;
-        document.fonts.load(f,(h1.textContent||"").trim()||"A").catch(()=>{}).then(()=>document.fonts.ready).then(res,res); }); });
+        document.fonts.load(f,(h1.textContent||"").trim()||"A").catch(()=>{}).then(res,res); }; step(); });
     const imgP=imgOk()?(bg&&bg.decode?bg.decode().catch(()=>{}):Promise.resolve()):new Promise(r=>{ bg.addEventListener("load",()=>{ (bg.decode?bg.decode().catch(()=>{}):Promise.resolve()).then(r); },{once:true}); bg.addEventListener("error",r,{once:true}); });
     Promise.all([fontP,imgP]).then(go); setTimeout(go,2500); };
   if(typeof renderSite==="function"){ const _r=renderSite; renderSite=function(){ const r=_r.apply(this,arguments); try{ hold(); }catch(e){ console.warn(e); } return r; }; }

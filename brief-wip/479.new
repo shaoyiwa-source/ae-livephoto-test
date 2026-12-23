@@ -390,6 +390,7 @@ async function startBuild(){
   try{ if(typeof ABOUT==="object"&&ABOUT){ ABOUT.ext=ABOUT.ext||{}; ABOUT.ext.tpl=t.tpl; typeof aboutSave==="function"&&aboutSave(); } }catch(e){}
   let res=null; try{ res=tplApply(r.tpl||toTpl(d)); }catch(e){}
   try{ if(typeof ABOUT==="object"&&ABOUT){ ABOUT.ext=ABOUT.ext||{}; ABOUT.ext.tpl=t.tpl; ABOUT.ext.brief=BID; typeof aboutSave==="function"&&aboutSave(); typeof aboutFill==="function"&&aboutFill(); } }catch(e){}
+  try{ const sel=document.getElementById("aTpl"); if(sel&&sel.value!==t.tpl&&[...sel.options].some(o=>o.value===t.tpl)){ sel.value=t.tpl; sel.dispatchEvent(new Event("change",{bubbles:true})); } }catch(e){}
   try{ const c=d.look&&d.look.color, el=document.getElementById("aColor"); if(c&&el){ el.value=c; el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); } }catch(e){}
   try{ if(d.brand&&d.brand.logo){ const el=document.getElementById("aLogo"); if(el&&window.DataTransfer){ const b=await (await fetch(pub(d.brand.logo))).blob(); const dt=new DataTransfer(); dt.items.add(new File([b],"logo."+(/png/.test(b.type)?"png":"jpg"),{type:b.type})); el.files=dt.files; el.dispatchEvent(new Event("change",{bubbles:true})); } } }catch(e){}
   ov.remove();

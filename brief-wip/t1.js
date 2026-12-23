@@ -46,7 +46,7 @@ const LOG=[];
  await shot('b1'); await p.waitForTimeout(1500);
  const vals=await p.evaluate(()=>{ const o={}; try{o.tA=typeof ABOUT; o.ext=JSON.stringify(ABOUT.ext||null).slice(0,600); o.th=ABOUT.th;}catch(e){o.eA=e.message}
    try{o.tS=typeof S; o.works=S.works.map(w=>[w.title,w.price,w.sec,w.med].join('|'));}catch(e){o.eS=e.message}
-   for(const id of ['fTitle','fArtist','aTag','aBio','aIg','aMail','aColor']){ const e=document.getElementById(id); o[id]=e&&e.value; }
+   for(const id of ['fTitle','fArtist','aTag','aBio','aIg','aMail','aColor','aTpl']){ const e=document.getElementById(id); o[id]=e&&e.value; }
    try{o.logo=!!(document.getElementById('aLogo').files||[]).length; o.logoPv=(document.getElementById('aLogoPv')||{}).outerHTML.slice(0,200);}catch(e){}
    const g=document.getElementById('vGallery'); o.gal=g&&g.innerText.replace(/\s+/g,' ').slice(0,1200); o.ov=!!document.getElementById('lbBuildOv'); return o; });
  await shot('b2',true);

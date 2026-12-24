@@ -103,7 +103,7 @@ css.textContent=[
 ".lbH{justify-content:center;padding:calc(28px + env(safe-area-inset-top)) 60px 18px;border-bottom:0;position:relative}",
 ".lbH b{flex:none;text-align:center}",
 ".lbH::after{content:'';position:absolute;left:50%;bottom:4px;width:36px;height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#d8bf86,transparent)}",
-".lbX{position:absolute;right:22px;top:calc(22px + env(safe-area-inset-top));width:32px;height:32px;border-radius:50%;border:1px solid rgba(216,191,134,.35);color:#d8bf86;font:300 17px/30px serif;padding:0;text-align:center;transition:background .2s}",
+".lbX{position:absolute;right:22px;top:calc(22px + env(safe-area-inset-top));width:32px;height:32px;min-height:0;min-width:0;box-sizing:border-box;border-radius:50%;border:1px solid rgba(216,191,134,.35);color:#d8bf86;font:300 17px/30px serif;padding:0;text-align:center;transition:background .2s}",
 ".lbX:hover{background:rgba(216,191,134,.12)}",
 ".lbBody{padding:18px 30px 28px}",
 "@media(max-width:380px){.lbBody{padding:16px 22px 24px}}",

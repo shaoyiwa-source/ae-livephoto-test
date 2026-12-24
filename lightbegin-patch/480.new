@@ -37,10 +37,48 @@
 #aiCfgM .aiCfgP button{border-radius:999px!important;letter-spacing:.12em;min-height:46px}
 #aiCfgM .aiCfgP button:last-child{background:linear-gradient(135deg,#e9d09a,#b89452)!important;color:#14100a!important;border:0!important;box-shadow:0 10px 28px rgba(205,178,122,.22)}
 #aiCfgM .aiCfgP button:not(:last-child){background:transparent!important;border:1px solid rgba(205,178,122,.32)!important;color:#cfc6b4!important}
+/* 完成畫面、發布前資料、找回展覽 */
+#lbDone .lbdBox,#lbBasics .lbdBox{position:relative;background:linear-gradient(180deg,#17140f,#0f0d0b)!important;border:1px solid rgba(205,178,122,.3)!important;border-radius:18px!important;padding:36px 28px 28px!important;box-shadow:0 30px 90px rgba(0,0,0,.6);animation:luxIn .42s cubic-bezier(.2,.8,.2,1) both}
+#lbDone .lbdBox::before,#lbBasics .lbdBox::before{content:"";position:absolute;inset:7px;border:1px solid rgba(205,178,122,.12);border-radius:13px;pointer-events:none}
+#lbDone .lbdK,#lbBasics .lbdK{text-align:center;letter-spacing:.3em;font-size:12px}
+#lbDone h2,#lbBasics h2{text-align:center;font-weight:500!important;letter-spacing:.08em;padding-bottom:14px;position:relative}
+#lbDone h2::after,#lbBasics h2::after{content:"";position:absolute;left:50%;bottom:0;width:44px;height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#cdb27a,transparent)}
+#lbDone .lbdBox button,#lbBasics .lbdBox button,#lbDone .lbdBox a.solid{border-radius:999px;letter-spacing:.12em}
+#lbDone .lbdBox .solid,#lbBasics .lbdBox .solid,#lbBasics .lbdBox button[type=submit]{background:linear-gradient(135deg,#e9d09a,#b89452)!important;color:#14100a!important;border:0!important;box-shadow:0 10px 28px rgba(205,178,122,.22)}
+#lbBasics .lbdBox input,#lbBasics .lbdBox textarea{background:transparent!important;border:0!important;border-bottom:1px solid rgba(205,178,122,.35)!important;border-radius:0!important;color:#efe9dd}
+#lbBasics .lbdBox input:focus,#lbBasics .lbdBox textarea:focus{border-bottom-color:#e6cb8f!important;outline:none}
+.sessBar{background:linear-gradient(180deg,rgba(23,20,15,.96),rgba(15,13,11,.96))!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px!important;border-color:rgba(205,178,122,.32)!important;box-shadow:0 18px 50px rgba(0,0,0,.5);letter-spacing:.03em;animation:luxIn .42s cubic-bezier(.2,.8,.2,1) both}
+.sessBar button{border-radius:999px}
+/* 看圖、相機、修圖：關閉鈕與按鈕一致 */
+#rvX,#ftVX,#lbX{width:38px!important;height:38px!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:1px solid rgba(205,178,122,.38)!important;background:rgba(10,9,7,.35)!important;color:#e6d6ae!important;font:300 16px/36px serif!important;text-align:center}
+.rvTop,.ftVTop{font-family:"Cormorant Garamond","Noto Serif TC",serif;letter-spacing:.18em}
+#vCam .ghost,.fxm .ghost{border-radius:999px;border-color:rgba(205,178,122,.32);color:#d6cdb9;letter-spacing:.08em}
+#vCam button.solid,.fxm button.solid{border-radius:999px;background:linear-gradient(135deg,#e9d09a,#b89452);color:#14100a;border:0;letter-spacing:.12em;box-shadow:0 8px 22px rgba(205,178,122,.2)}
+/* 自家確認視窗（取代瀏覽器內建） */
+#luxAsk{position:fixed;inset:0;z-index:2147483300;display:grid;place-items:center;padding:16px;background:rgba(8,7,6,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:luxFade .25s ease both}
+@keyframes luxFade{from{opacity:0}to{opacity:1}}
+#luxAsk .lxBox{position:relative;width:100%;max-width:380px;background:linear-gradient(180deg,#17140f,#0f0d0b);border:1px solid rgba(205,178,122,.3);border-radius:18px;padding:34px 26px 24px;box-shadow:0 30px 90px rgba(0,0,0,.6);color:#efe9dd;text-align:center;animation:luxIn .42s cubic-bezier(.2,.8,.2,1) both;font-family:"Noto Serif TC",serif}
+#luxAsk .lxBox::before{content:"";position:absolute;inset:7px;border:1px solid rgba(205,178,122,.12);border-radius:13px;pointer-events:none}
+#luxAsk .lxOrn{width:6px;height:6px;margin:0 auto 16px;transform:rotate(45deg);background:linear-gradient(135deg,#f3e2b3,#9c7d45)}
+#luxAsk p{margin:0 0 22px;line-height:1.9;letter-spacing:.04em;color:#e3dac6;font-size:15.5px}
+#luxAsk .lxBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#luxAsk button{min-height:46px;border-radius:999px;font:500 14.5px/1 "Noto Serif TC",serif;letter-spacing:.14em;cursor:pointer}
+#luxAsk .lxNo{background:transparent;border:1px solid rgba(205,178,122,.32);color:#cfc6b4}
+#luxAsk .lxOk{background:linear-gradient(135deg,#e9d09a,#b89452);border:0;color:#14100a;box-shadow:0 10px 28px rgba(205,178,122,.22)}
+@media (max-width:560px){#luxAsk{place-items:end center;padding:0}#luxAsk .lxBox{max-width:none;border-radius:22px 22px 0 0;padding:34px 22px calc(24px + env(safe-area-inset-bottom))}}
 </style>
 <script>/* 479：全站視窗精品語氣（只在中文介面換字，英文不動） */
 (function(){
 var M=[
+["重新開始會清掉目前的展覽和相簿畫面。已存到 Google Drive 的檔案不會被刪除。","重新開始將清除目前的展覽與相簿畫面；已存至 Google Drive 的檔案將完整保留。"],
+["請至少填一個聯絡方式，客人才找得到你。","請至少留下一種聯絡方式，方便客人與您聯繫。"],
+["這些會出現在你的網站上，之後隨時可以改。","以下資料將呈現在您的網站上，日後可隨時修改。"],
+["請填你的名字或店名。","請填寫您的名字或店名。"],
+["恭喜，你的網站上線了","恭喜，您的網站已正式上線"],
+["網址已經保留給你了","網址已為您保留"],
+["補上你的基本資料","補上您的基本資料"],
+["你的名字或店名","您的名字或店名"],
+["你的網址","您的網址"],
 ["把手邊現成的文字貼進來：IG 簡介、舊網站、名片、作品清單、價目表都可以，混在一起也沒關係。AI 只整理你貼的內容，不會自己編。","貼上現有的介紹、作品清單或價目表即可，AI 只整理您提供的內容。"],
 ["AI 幫你整理資料","AI 為您整理資料"],
 ["整理好幫我填","整理並填入"],
@@ -80,11 +118,13 @@ var M=[
 var RE=new RegExp(M.map(function(p){return p[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}).join("|"),"g");
 var D={};M.forEach(function(p){D[p[0]]=p[1];});
 function zh(){try{var l=(window.aeI18n&&aeI18n.lang&&aeI18n.lang())||document.documentElement.lang||"";return /^zh/i.test(l);}catch(e){return false;}}
-function fix(t){return t.replace(RE,function(m){return D[m];});}
+var RX=[[/這裡有 (\d+) 張照片還沒整理，確定要離開嗎？(離開後要重新放。)?/g,"尚有 $1 張照片未整理，離開後需重新放入，確定要離開嗎？"],[/上次拍的作品還在（(\d+) 張）。要接著看嗎？/g,"您上次拍攝的 $1 件作品仍保留著，是否繼續觀看？"]];
+function fix(t){t=t.replace(RE,function(m){return D[m];});RE.lastIndex=0;for(var i=0;i<RX.length;i++){t=t.replace(RX[i][0],RX[i][1]);}return t;}
+function has(v){if(RE.test(v)){RE.lastIndex=0;return true;}RE.lastIndex=0;for(var i=0;i<RX.length;i++){RX[i][0].lastIndex=0;if(RX[i][0].test(v)){RX[i][0].lastIndex=0;return true;}}return false;}
 function walk(root){
  if(!root||!zh()) return;
  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;
- while((n=w.nextNode())){var v=n.nodeValue;if(v&&RE.test(v)){RE.lastIndex=0;var nv=fix(v);if(nv!==v)n.nodeValue=nv;}RE.lastIndex=0;}
+ while((n=w.nextNode())){var v=n.nodeValue;if(v&&has(v)){var nv=fix(v);if(nv!==v)n.nodeValue=nv;}}
  root.querySelectorAll&&root.querySelectorAll("[placeholder]").forEach(function(e){var p=e.getAttribute("placeholder");if(p){var q=fix(p);if(q!==p)e.setAttribute("placeholder",q);}});
 }
 function boot(){
@@ -94,7 +134,31 @@ function boot(){
   walk(root);
   new MutationObserver(function(){if(busy)return;busy=true;try{walk(root);}finally{busy=false;}}).observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","class"]});
  });
- new MutationObserver(function(){var a=document.getElementById("aiCfgM");if(a&&!a.__lux){a.__lux=1;walk(a);}}).observe(document.body,{childList:true,subtree:true});
+ function attach(a){if(!a||a.__lux)return;a.__lux=1;walk(a);var bz=false;new MutationObserver(function(){if(bz)return;bz=true;try{walk(a);}finally{bz=false;}}).observe(a,{subtree:true,childList:true,characterData:true});}
+ function scan(){["aiCfgM","lbDone","lbBasics","sessBar"].forEach(function(id){attach(document.getElementById(id));});}
+ scan(); new MutationObserver(scan).observe(document.body,{childList:true});
+ askInit();
+}
+function askInit(){
+ var nat=window.confirm.bind(window),pass=0,last=null,lastT=0;
+ document.addEventListener("click",function(e){if(e.isTrusted&&e.target&&e.target.closest){last=e.target.closest("button,a,[role=button],input,label")||e.target;lastT=Date.now();}},true);
+ window.confirm=function(msg){
+  if(pass){pass=0;return true;}
+  var el=last; if(!el||Date.now()-lastT>2000||!document.body.contains(el)||document.getElementById("luxAsk")) return nat(msg);
+  last=null; ask(String(msg==null?"":msg),function(){pass=1;try{el.click();}finally{setTimeout(function(){pass=0;},0);}});
+  return false;
+ };
+ function ask(msg,ok){
+  var en=!zh(), w=document.createElement("div"); w.id="luxAsk"; w.setAttribute("role","alertdialog"); w.setAttribute("aria-modal","true"); w.setAttribute("data-noi18n","");
+  w.innerHTML='<div class="lxBox"><div class="lxOrn"></div><p></p><div class="lxBtns"><button type="button" class="lxNo"></button><button type="button" class="lxOk"></button></div></div>';
+  w.querySelector("p").textContent=en?msg:fix(msg);
+  w.querySelector(".lxNo").textContent=en?"Cancel":"取消"; w.querySelector(".lxOk").textContent=en?"Continue":"確定";
+  function close(){document.removeEventListener("keydown",key,true);w.remove();}
+  function key(e){if(e.key==="Escape"){e.preventDefault();close();}}
+  w.querySelector(".lxNo").onclick=close; w.querySelector(".lxOk").onclick=function(){close();ok();};
+  w.addEventListener("click",function(e){if(e.target===w)close();});
+  document.addEventListener("keydown",key,true); document.body.appendChild(w); w.querySelector(".lxOk").focus();
+ }
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot,{once:true}); else boot();
 })();

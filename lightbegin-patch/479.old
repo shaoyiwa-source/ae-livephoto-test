@@ -1,1 +1,234 @@
-</body>
+<script>/* 478（客服）：萌盛光綻客服兩層制。右側「我要反映」→ 反映單（問題、哪一頁、希望怎麼處理、電話、Email、方便聯絡時間、截圖）→ 萌盛光綻客服 AI 先回覆；退款、爭議、要真人、AI 沒把握才升第 2 層給 Owner。資料存 AE Supabase 的 lb_support_cases（外人讀不到，個資只有 Owner 用總控台密鑰看得到）。網址加 #lb-cases ＝ Owner 案件後台。伺服器沒有 /api/support 時按鈕不出現（例如正式站還沒換版）。 */
+(function(){
+if(window.__lbSupport) return; window.__lbSupport=1;
+var SB="https://dmpakormfqazmjferaqs.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRtcGFrb3JtZnFhem1qZmVyYXFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyNDYxMTMsImV4cCI6MjExMDgyMjExM30.l_IXf4sxk_p5sa0irxskxfAph8_5rmAStLeVTFhAbOw";
+var API="/api/support";
+function en(){ try{ if(window.aeI18n&&aeI18n.lang) return aeI18n.lang()==="en"; }catch(e){} return document.documentElement.lang==="en"; }
+function T(z,e){ return en()?e:z; }
+function rpc(fn,body){ return fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json();}); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function el(h){ var d=document.createElement("div"); d.innerHTML=h.trim(); return d.firstChild; }
+function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||"null"); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
+function myCases(){ var a=ls("lb_cases"); return Array.isArray(a)?a:[]; }
+function saveCase(no,tok){ var a=myCases().filter(function(x){return x.no!==no;}); a.unshift({no:no,token:tok,at:Date.now()}); ls("lb_cases",a.slice(0,10)); }
+function siteId(){ try{ var s=JSON.parse(localStorage.getItem("hk_site")||"null"); if(!s) return ""; return String(s.id||s.h||s.handle||s.slug||"").slice(0,60); }catch(e){ return ""; } }
+function myEmail(){ try{ return localStorage.getItem("hk_email")||""; }catch(e){ return ""; } }
+var ST={new:["客服處理中","Our support is on it"],ai_answered:["客服已回覆","Support replied"],to_fix:["已轉技術人員修正","Sent to our tech team"],escalated:["已轉給負責人","Passed to the person in charge"],fixed:["已修好","Fixed"],resolved:["已結案","Resolved"],closed:["已結案","Closed"]};
+function stLabel(s){ var v=ST[s]||ST.new; return T(v[0],v[1]); }
+function visHeading(){
+  var best="",nodes=document.querySelectorAll("h1,h2,h3,.luxH1,[role=heading]");
+  for(var i=0;i<nodes.length;i++){ var n=nodes[i]; if(n.closest&&n.closest("#lbSup,#lbAdm")) continue; var r=n.getBoundingClientRect(); if(r.width<2||r.height<2||r.bottom<0||r.top>innerHeight) continue; var cs=getComputedStyle(n); if(cs.visibility==="hidden"||cs.display==="none"||+cs.opacity===0) continue; var t=(n.innerText||n.textContent||"").replace(/\s+/g," ").trim(); if(t){ best=t.slice(0,50); break; } }
+  return best;
+}
+function pageCtx(){ return {url:location.pathname+location.hash,title:document.title.slice(0,80),heading:visHeading(),vw:innerWidth,vh:innerHeight,sy:Math.round(scrollY),lang:en()?"en":"zh",ua:navigator.userAgent.slice(0,160),at:new Date().toISOString()}; }
+function shrink(file){ return new Promise(function(ok,no){ var fr=new FileReader(); fr.onload=function(){ var im=new Image(); im.onload=function(){ function go(maxs,q){ var s=Math.min(1,maxs/Math.max(im.width,im.height)),c=document.createElement("canvas"); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext("2d").drawImage(im,0,0,c.width,c.height); return c.toDataURL("image/jpeg",q); } var d=go(1280,.72); if(d.length>430000) d=go(960,.62); if(d.length>430000) d=go(720,.55); ok(d); }; im.onerror=no; im.src=fr.result; }; fr.onerror=no; fr.readAsDataURL(file); }); }
+
+var css=document.createElement("style");
+css.textContent=[
+"#lbSupTab{position:fixed;right:0;top:58%;z-index:2147482500;writing-mode:vertical-rl;padding:14px 8px 14px 9px;border-radius:12px 0 0 12px;border:1px solid rgba(216,191,134,.55);border-right:0;background:rgba(14,11,8,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f3e2b3;font:500 13px/1 'Noto Serif TC',serif;letter-spacing:.22em;cursor:pointer;box-shadow:-4px 6px 18px rgba(0,0,0,.35);transition:padding .2s}",
+"#lbSupTab:hover{padding-right:12px}#lbSupTab[hidden]{display:none}",
+"html[lang=en] #lbSupTab{letter-spacing:.12em}",
+"#lbSup,#lbAdm{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);font:15px/1.6 -apple-system,'PingFang TC','Noto Sans TC',sans-serif;color:#f6f1e7}",
+"#lbSup[hidden],#lbAdm[hidden]{display:none}",
+"#lbSup .lbW{width:min(460px,100%);max-height:min(92vh,760px);height:92vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#17120c,#0c0a08);border:1px solid rgba(216,191,134,.35);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);overflow:hidden}",
+"@media(min-width:700px){#lbSup{align-items:center}#lbSup .lbW{border-radius:18px;border-bottom:1px solid rgba(216,191,134,.35);height:min(86vh,760px)}}",
+".lbH{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;border-bottom:1px solid rgba(216,191,134,.18)}",
+".lbH b{font:600 17px/1.3 'Noto Serif TC',serif;color:#f3e2b3;letter-spacing:.06em;flex:1}",
+".lbX{background:none;border:0;color:#cbbd9c;font-size:24px;line-height:1;cursor:pointer;padding:4px 6px}",
+".lbBody{flex:1;overflow:auto;padding:16px 18px 20px;-webkit-overflow-scrolling:touch}",
+".lbF label{display:block;margin:14px 0 6px;color:#e9dcbc;font-size:14px}.lbF label i{color:#d8bf86;font-style:normal}",
+".lbF .lbHint{color:#a99c80;font-size:12.5px;margin-top:4px}",
+".lbF input,.lbF textarea,.lbF select,.lbIn textarea,#lbAdm input,#lbAdm textarea,#lbAdm select{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(216,191,134,.28);border-radius:10px;color:#f6f1e7;padding:11px 12px;font:16px/1.5 inherit;font-family:inherit;outline:none}",
+".lbF input:focus,.lbF textarea:focus,.lbIn textarea:focus{border-color:#d8bf86;background:rgba(255,255,255,.08)}",
+".lbF textarea{min-height:110px;resize:vertical}.lbF textarea.lbSm{min-height:64px}",
+".lbRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:380px){.lbRow{grid-template-columns:1fr}}",
+".lbBtn{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:999px;background:linear-gradient(135deg,#f3e2b3,#d8bf86 55%,#9c7d45);color:#1a140c;font:600 16px/1 'Noto Serif TC',serif;letter-spacing:.12em;cursor:pointer}",
+".lbBtn[disabled]{opacity:.55;cursor:default}",
+".lbGhost{background:none;border:1px solid rgba(216,191,134,.45);color:#f3e2b3;border-radius:999px;padding:9px 14px;font-family:inherit;font-size:13.5px;font-weight:400;line-height:1;cursor:pointer}",
+".lbErr{color:#ffb4a2;font-size:14px;margin-top:10px;min-height:1em}",
+".lbNote{color:#a99c80;font-size:12.5px;margin-top:12px;line-height:1.6}",
+".lbShots{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.lbShots img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid rgba(216,191,134,.35)}",
+".lbList a{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;margin-top:8px;border:1px solid rgba(216,191,134,.25);border-radius:12px;color:#f6f1e7;text-decoration:none;cursor:pointer}",
+".lbList a span{color:#d8bf86;font-size:13px}",
+".lbIntro{color:#cbbd9c;font-size:14px;line-height:1.7}",
+".lbCase{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#cbbd9c;margin-bottom:10px}.lbCase b{color:#f3e2b3;font-size:15px;letter-spacing:.04em}",
+".lbChip{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid rgba(216,191,134,.45);color:#f3e2b3;font-size:12.5px}",
+".lbMsg{max-width:86%;margin:10px 0;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-break:break-word;font-size:15px}",
+".lbMsg.c{margin-left:auto;background:rgba(216,191,134,.16);border:1px solid rgba(216,191,134,.3);border-bottom-right-radius:4px}",
+".lbMsg.a{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-bottom-left-radius:4px}",
+".lbMsg.s{background:rgba(120,170,140,.14);border:1px solid rgba(150,200,170,.3);border-bottom-left-radius:4px}",
+".lbWho{display:block;font-size:11.5px;color:#a99c80;margin-bottom:3px}",
+".lbDots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#d8bf86;animation:lbB 1s infinite}.lbDots i:nth-child(2){animation-delay:.15s}.lbDots i:nth-child(3){animation-delay:.3s}@keyframes lbB{0%,80%,100%{opacity:.25}40%{opacity:1}}",
+".lbIn{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(216,191,134,.18);background:rgba(0,0,0,.25)}",
+".lbIn textarea{min-height:44px;max-height:120px;resize:none}",
+".lbIn button{flex:none;height:44px;padding:0 16px;border:0;border-radius:12px;background:#d8bf86;color:#1a140c;font-weight:600;cursor:pointer}",
+".lbHuman{display:block;margin:6px auto 0;background:none;border:0;color:#a99c80;font-size:13px;text-decoration:underline;cursor:pointer}",
+"#lbAdm{align-items:stretch;background:#0c0a08}",
+"#lbAdm .lbA{width:100%;max-width:980px;margin:0 auto;overflow:auto;padding:18px 16px 60px}",
+"#lbAdm h1{font:600 20px/1.3 'Noto Serif TC',serif;color:#f3e2b3;margin:4px 0 14px}",
+".lbTabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.lbTabs button{background:rgba(255,255,255,.05);border:1px solid rgba(216,191,134,.3);color:#e9dcbc;border-radius:999px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:14px}.lbTabs button[aria-pressed=true]{background:#d8bf86;color:#1a140c}",
+".lbCard{border:1px solid rgba(216,191,134,.25);border-radius:14px;padding:14px;margin-top:12px;background:rgba(255,255,255,.03)}",
+".lbCard.t2{border-color:#e8a36b;box-shadow:0 0 0 1px rgba(232,163,107,.25)}",
+".lbCard h3{margin:0 0 6px;font-size:16px;color:#f3e2b3;display:flex;gap:8px;flex-wrap:wrap;align-items:center}",
+".lbT2{background:#e8a36b;color:#1a140c;border-radius:999px;padding:2px 9px;font-size:12px}",
+".lbKV{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:14px;margin:8px 0}.lbKV dt{color:#a99c80}.lbKV dd{margin:0;white-space:pre-wrap;word-break:break-word}",
+".lbKV a{color:#f3e2b3}",
+".lbAct{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}.lbAct textarea{min-height:56px}",
+".lbAct2{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}.lbAct2 select{width:auto}"
+].join("\n");
+document.head.appendChild(css);
+
+var tab=el('<button id="lbSupTab" type="button" translate="no" data-noi18n hidden></button>');
+var box=el('<div id="lbSup" translate="no" data-noi18n hidden role="dialog" aria-modal="true"><div class="lbW"><div class="lbH"><b></b><button class="lbX" type="button" aria-label="close">×</button></div><div class="lbBody"></div><div class="lbFoot"></div></div></div>');
+function mount(){ if(!tab.isConnected) document.body.appendChild(tab); if(!box.isConnected) document.body.appendChild(box); }
+var body=box.querySelector(".lbBody"),foot=box.querySelector(".lbFoot"),ttl=box.querySelector(".lbH b");
+var view="home",cur=null,shots=[],busy=false,draft={};
+function label(){ var x=box.querySelector(".lbX"); if(x) x.setAttribute("aria-label",T("關閉","Close")); tab.textContent=T("我要反映","Feedback"); tab.setAttribute("aria-label",T("我要反映：問題或建議","Report a problem or give feedback")); }
+function open(){ mount(); box.hidden=false; document.documentElement.style.overflow="hidden"; render(); }
+function close(){ saveDraft(); box.hidden=true; document.documentElement.style.overflow=""; }
+tab.addEventListener("click",function(){ draft.ctx=pageCtx(); draft.autoPage=draft.ctx.heading; view=myCases().length?"home":"form"; open(); });
+box.querySelector(".lbX").addEventListener("click",close);
+box.addEventListener("click",function(e){ if(e.target===box) close(); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!box.hidden) close(); });
+function saveDraft(){ if(view!=="form") return; ["d","p","w","ph","em","ct","sid"].forEach(function(k){ var f=body.querySelector('[name="'+k+'"]'); if(f) draft[k]=f.value; }); }
+
+function render(){
+  label(); ttl.textContent=T("萌盛光綻客服","LightBegin Support"); foot.innerHTML="";
+  if(view==="home") return renderHome();
+  if(view==="form") return renderForm();
+  if(view==="chat") return renderChat();
+}
+function renderHome(){
+  var a=myCases();
+  body.innerHTML='<p class="lbIntro">'+esc(T("遇到問題或有建議都可以跟我說。我是萌盛光綻客服，會先幫你處理；需要負責人親自處理的事，我會直接轉給他。","Tell us about any problem or idea. I'm LightBegin's support assistant and I'll help first; anything that needs the person in charge goes straight to them."))+'</p>'+
+    '<button class="lbBtn" type="button" data-new>'+esc(T("開一張新的反映單","Start a new report"))+'</button>'+
+    (a.length?'<p class="lbNote" style="margin-top:22px">'+esc(T("你之前的反映","Your earlier reports"))+'</p><div class="lbList">'+a.map(function(x){return '<a data-no="'+esc(x.no)+'"><b>'+esc(x.no)+'</b><span>'+esc(new Date(x.at).toLocaleDateString())+'</span></a>';}).join("")+'</div>':"");
+  body.querySelector("[data-new]").onclick=function(){ view="form"; render(); };
+  body.querySelectorAll("[data-no]").forEach(function(n){ n.onclick=function(){ var x=myCases().filter(function(c){return c.no===n.dataset.no;})[0]; if(x) loadCase(x); }; });
+}
+function renderForm(){
+  var sid=draft.sid!=null?draft.sid:siteId();
+  body.innerHTML='<form class="lbF" novalidate>'+
+   '<p class="lbIntro">'+esc(T("請盡量寫詳細：做了哪些步驟、看到什麼畫面。寫得越清楚，我們越快幫你處理好。","Please give as much detail as you can: what you did and what you saw. The clearer it is, the faster we can fix it."))+'</p>'+
+   '<label>'+esc(T("問題描述","What happened"))+' <i>*</i></label><textarea name="d" required maxlength="3000" placeholder="'+esc(T("例如：按了「免費發布」之後一直轉圈，等了 3 分鐘還是沒有完成","e.g. After tapping Publish it kept spinning for 3 minutes"))+'"></textarea>'+
+   '<label>'+esc(T("發生在哪一頁","Which page"))+'</label><input name="p" maxlength="200" placeholder="'+esc(T("例如：拍照頁、整理照片、付款、我的網站","e.g. photo upload, payment, my site"))+'">'+
+   '<div class="lbHint">'+esc(T("不確定也沒關係，系統已經記下你剛剛在的畫面。","Not sure? That's fine. We've noted the screen you were on."))+'</div>'+
+   '<label>'+esc(T("希望怎麼處理","How would you like us to handle it"))+'</label><textarea class="lbSm" name="w" maxlength="1000" placeholder="'+esc(T("例如：希望幫我把網站恢復、想知道怎麼改","e.g. please restore my site / tell me how to change it"))+'"></textarea>'+
+   '<div class="lbRow"><div><label>'+esc(T("聯絡電話","Phone"))+'</label><input name="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="40"></div>'+
+   '<div><label>Email</label><input name="em" type="email" inputmode="email" autocomplete="email" maxlength="160"></div></div>'+
+   '<div class="lbHint">'+esc(T("電話或 Email 至少留一個，負責人需要時才能聯絡你。","Leave a phone number or email (at least one) so we can reach you."))+'</div>'+
+   '<label>'+esc(T("方便聯絡時間","Best time to reach you"))+'</label><input name="ct" maxlength="120" placeholder="'+esc(T("例如：平日晚上 7–9 點","e.g. weekday evenings 7–9 pm"))+'">'+
+   '<label>'+esc(T("你的網站網址名稱（選填）","Your site name (optional)"))+'</label><input name="sid" maxlength="60" placeholder="'+esc(T("lightbegin.com/@ 後面那段","the part after lightbegin.com/@"))+'">'+
+   '<label>'+esc(T("附上截圖（選填，最多 3 張）","Screenshots (optional, up to 3)"))+'</label><input name="f" type="file" accept="image/*" multiple><div class="lbShots"></div>'+
+   '<div class="lbErr" role="alert"></div>'+
+   '<button class="lbBtn" type="submit">'+esc(T("送出反映單","Send report"))+'</button>'+
+   '<p class="lbNote">'+esc(T("電話和 Email 只有萌盛光綻負責人看得到，只用來聯絡你這件事。送出後客服會先回覆你。","Only the LightBegin owner can see your phone and email, and they're used only for this report. Our support assistant replies first."))+'</p></form>';
+  var f=body.querySelector("form"),F=function(n){return f.querySelector('[name="'+n+'"]');};
+  F("d").value=draft.d||""; F("p").value=draft.p||""; F("w").value=draft.w||""; F("ph").value=draft.ph||""; F("em").value=draft.em!=null?draft.em:myEmail(); F("ct").value=draft.ct||""; F("sid").value=sid||"";
+  var sh=body.querySelector(".lbShots");
+  function drawShots(){ sh.innerHTML=shots.map(function(s){return '<img alt="" src="'+s+'">';}).join(""); }
+  drawShots();
+  F("f").onchange=function(){ var fs=[].slice.call(F("f").files||[]).slice(0,3-shots.length); Promise.all(fs.map(shrink)).then(function(r){ shots=shots.concat(r).slice(0,3); drawShots(); }).catch(function(){}); F("f").value=""; };
+  f.onsubmit=function(e){ e.preventDefault(); if(busy) return; saveDraft();
+    var err=body.querySelector(".lbErr"); err.textContent="";
+    var d=(draft.d||"").trim(),ph=(draft.ph||"").trim(),em=(draft.em||"").trim();
+    if(d.length<5){ err.textContent=T("請描述一下發生了什麼事（至少幾個字）。","Please describe what happened."); F("d").focus(); return; }
+    if(!ph&&!em){ err.textContent=T("請留下電話或 Email，我們才能聯絡你。","Please leave a phone number or email so we can reach you."); F("ph").focus(); return; }
+    if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ err.textContent=T("Email 格式好像不對，再看一下。","That email doesn't look right."); F("em").focus(); return; }
+    busy=true; var b=f.querySelector(".lbBtn"); b.disabled=true; b.textContent=T("送出中…","Sending…");
+    rpc("lb_case_create",{p:{description:d,page:draft.p||"",wish:draft.w||"",phone:ph,email:em,contact_time:draft.ct||"",site_id:draft.sid||"",lang:en()?"en":"zh",page_ctx:draft.ctx||pageCtx(),shots:shots}}).then(function(r){
+      busy=false;
+      if(!r||!r.ok){ b.disabled=false; b.textContent=T("送出反映單","Send report");
+        var m={desc:T("請描述一下發生了什麼事。","Please describe what happened."),contact:T("請留下電話或 Email。","Please leave a phone number or email."),email:T("Email 格式好像不對。","That email doesn't look right."),phone:T("電話號碼好像不完整。","That phone number looks incomplete."),busy:T("現在反映的人比較多，請過幾分鐘再送一次。","We're busy right now. Please try again in a few minutes.")};
+        err.textContent=(r&&m[r.err])||T("送出沒有成功，請再試一次。","That didn't go through. Please try again."); return; }
+      saveCase(r.case_no,r.token); try{ localStorage.removeItem("lb_draft"); }catch(e){}
+      cur={no:r.case_no,token:r.token,status:"new",conv:[{role:"customer",text:d}]}; draft={}; shots=[]; view="chat"; render(); ask("");
+    }).catch(function(){ busy=false; b.disabled=false; b.textContent=T("送出反映單","Send report"); err.textContent=T("網路好像斷了，請再試一次。","Network problem. Please try again."); });
+  };
+}
+function loadCase(x){ view="chat"; cur={no:x.no,token:x.token,status:"",conv:[],loading:true}; render();
+  rpc("lb_case_view",{p_case:x.no,p_token:x.token}).then(function(r){ if(!r||!r.ok){ cur.conv=[{role:"ai",text:T("找不到這張反映單。","We couldn't find this report.")}]; } else { cur.status=r.status; cur.conv=r.conversation||[]; } cur.loading=false; render(); }).catch(function(){ cur.loading=false; render(); }); }
+function bubble(m){ var who=m.role==="customer"?T("你","You"):m.role==="staff"?T("萌盛光綻負責人","LightBegin owner"):T("萌盛光綻客服（AI）","LightBegin Support (AI)"); var c=m.role==="customer"?"c":m.role==="staff"?"s":"a"; return '<div class="lbMsg '+c+'"><span class="lbWho">'+esc(who)+'</span>'+esc(m.text)+'</div>'; }
+function renderChat(){
+  body.innerHTML='<div class="lbCase"><span>'+esc(T("案件編號","Report no."))+'</span><b>'+esc(cur.no)+'</b>'+(cur.status?'<span class="lbChip">'+esc(stLabel(cur.status))+'</span>':"")+'<button class="lbGhost" type="button" data-back style="margin-left:auto;padding:6px 12px">'+esc(T("全部紀錄","All reports"))+'</button></div>'+
+    '<div class="lbNote" style="margin:0 0 6px">'+esc(T("請記下案件編號，之後聯絡時提供這個號碼就好。","Keep this number. Mention it whenever you contact us."))+'</div>'+
+    (cur.loading?'<div class="lbMsg a"><span class="lbDots"><i></i><i></i><i></i></span></div>':cur.conv.map(bubble).join(""))+
+    (busy?'<div class="lbMsg a"><span class="lbWho">'+esc(T("萌盛光綻客服（AI）","LightBegin Support (AI)"))+'</span><span class="lbDots"><i></i><i></i><i></i></span></div>':"");
+  body.querySelector("[data-back]").onclick=function(){ view="home"; render(); };
+  var closed=cur.status==="closed"||cur.status==="resolved";
+  foot.innerHTML=closed?'<div class="lbIn"><div class="lbNote" style="margin:0">'+esc(T("這張反映單已結案。還有問題可以開一張新的。","This report is closed. Start a new one if you need more help."))+'</div></div>':
+    '<div class="lbIn"><textarea rows="1" maxlength="1500" placeholder="'+esc(T("補充或回覆客服…","Add details or reply…"))+'"></textarea><button type="button">'+esc(T("送出","Send"))+'</button></div>'+
+    (cur.status==="escalated"?"":'<div style="padding:0 12px 8px;background:rgba(0,0,0,.25)"><button class="lbHuman" type="button">'+esc(T("我想直接找負責人","I'd like to talk to a person"))+'</button></div>');
+  body.scrollTop=body.scrollHeight;
+  var ta=foot.querySelector("textarea"),sb=foot.querySelector(".lbIn button"),hb=foot.querySelector(".lbHuman");
+  if(ta){ ta.oninput=function(){ ta.style.height="auto"; ta.style.height=Math.min(120,ta.scrollHeight)+"px"; }; sb.onclick=function(){ var t=ta.value.trim(); if(!t||busy) return; ta.value=""; ask(t); }; ta.onkeydown=function(e){ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); sb.onclick(); } }; }
+  if(hb) hb.onclick=function(){ if(!busy) ask(T("我想直接找負責人處理這件事。","I'd like to talk to a person about this.")); };
+}
+function ask(t){ if(busy) return; if(t) cur.conv.push({role:"customer",text:t}); busy=true; render();
+  fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({case_no:cur.no,token:cur.token,message:t})}).then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ j.httpOk=r.ok; return j; }); }).then(function(j){
+    busy=false;
+    if(j&&j.ok){ cur.conv.push({role:"ai",text:j.reply}); if(j.status) cur.status=j.status; }
+    else { var m=j&&j.err==="turns"?T("這張反映單的對話已經很長了，負責人會直接看完整內容並聯絡你。","This conversation is long now. The person in charge will read it and contact you."):T("客服暫時沒辦法回覆，你的反映已經存好，負責人會看到。","Support can't reply right now. Your report is saved and the person in charge will see it."); cur.conv.push({role:"ai",text:m}); }
+    render();
+  }).catch(function(){ busy=false; cur.conv.push({role:"ai",text:T("網路好像斷了，你的反映已經存好。可以稍後再回來看回覆。","Network problem. Your report is saved; check back later.")}); render(); });
+}
+
+/* 語言切換時重畫 */
+new MutationObserver(function(){ label(); if(!box.hidden) { saveDraft(); render(); } }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+
+/* 有 /api/support 才顯示按鈕；網址 #lb-cases＝Owner 後台 */
+function boot(){ mount(); label();
+  fetch(API,{method:"GET",cache:"no-store"}).then(function(r){ if(r.status===405||r.ok) tab.hidden=false; }).catch(function(){});
+  if(/^#lb-cases/.test(location.hash)) admin();
+}
+window.addEventListener("hashchange",function(){ if(/^#lb-cases/.test(location.hash)) admin(); });
+
+/* ===== Owner 案件後台 ===== */
+var adm=null,admTab="tier2",admData=null;
+function okey(){ try{ return localStorage.getItem("lb_owner_key")||""; }catch(e){ return ""; } }
+function admin(){
+  if(!adm){ adm=el('<div id="lbAdm" translate="no" data-noi18n><div class="lbA"></div></div>'); document.body.appendChild(adm); }
+  adm.hidden=false; document.documentElement.style.overflow="hidden";
+  if(!okey()) return admLogin(); admLoad();
+}
+function admClose(){ adm.hidden=true; document.documentElement.style.overflow=""; if(/^#lb-cases/.test(location.hash)) history.replaceState(null,"",location.pathname+location.search); }
+function admLogin(msg){
+  var A=adm.querySelector(".lbA");
+  A.innerHTML='<div style="display:flex;align-items:center"><h1 style="flex:1">萌盛光綻・客服案件後台</h1><button class="lbX" data-x type="button">×</button></div><p class="lbIntro">只有 Owner 能看。請輸入總控台的 Owner 密鑰（只存在這台裝置）。</p><form class="lbF"><input name="k" type="password" autocomplete="current-password" placeholder="Owner 密鑰"><div class="lbErr">'+esc(msg||"")+'</div><button class="lbBtn" type="submit">進入</button></form>';
+  A.querySelector("[data-x]").onclick=admClose;
+  A.querySelector("form").onsubmit=function(e){ e.preventDefault(); var k=this.querySelector('[name="k"]').value.trim(); if(!k) return; rpc("lb_cases_owner",{p_key:k,p_filter:"tier2",p_limit:1}).then(function(r){ if(r&&r.ok){ try{ localStorage.setItem("lb_owner_key",k); }catch(e){} admLoad(); } else admLogin("密鑰不對。"); }); };
+}
+var TABS=[["tier2","需要我（第 2 層）"],["to_fix","待修"],["open","未結案"],["done","已修好／結案"],["all","全部"]];
+var STZ={new:"客服處理中",ai_answered:"客服已回覆",to_fix:"待修",escalated:"已升給 Owner",fixed:"已修好",resolved:"已結案",closed:"已結案"};
+function tpe(s){ try{ return new Date(s).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false}); }catch(e){ return s; } }
+function admLoad(){
+  var A=adm.querySelector(".lbA"); A.innerHTML='<h1>載入中…</h1>';
+  rpc("lb_cases_owner",{p_key:okey(),p_filter:admTab,p_limit:200}).then(function(r){ if(!r||!r.ok){ try{ localStorage.removeItem("lb_owner_key"); }catch(e){} return admLogin("請重新輸入密鑰。"); } admData=r; admDraw(); }).catch(function(){ A.innerHTML='<h1>連不上資料庫，請稍後再試。</h1>'; });
+}
+function admDraw(){
+  var A=adm.querySelector(".lbA"),c=admData.counts||{},L=admData.list||[];
+  var cnt={tier2:c.tier2,to_fix:c.to_fix,open:c.open,all:c.all};
+  A.innerHTML='<div style="display:flex;align-items:center;gap:10px"><h1 style="flex:1">萌盛光綻・客服案件後台</h1><button class="lbGhost" data-r type="button">重新整理</button><button class="lbX" data-x type="button">×</button></div>'+
+   '<div class="lbTabs">'+TABS.map(function(t){return '<button type="button" data-t="'+t[0]+'" aria-pressed="'+(t[0]===admTab)+'">'+t[1]+(cnt[t[0]]!=null?'（'+cnt[t[0]]+'）':'')+'</button>';}).join("")+'</div>'+
+   (L.length?L.map(card).join(""):'<p class="lbIntro">這一類目前沒有案件。</p>');
+  A.querySelector("[data-x]").onclick=admClose; A.querySelector("[data-r]").onclick=admLoad;
+  A.querySelectorAll("[data-t]").forEach(function(b){ b.onclick=function(){ admTab=b.dataset.t; admLoad(); }; });
+  A.querySelectorAll(".lbCard").forEach(function(cd){ var no=cd.dataset.no;
+    cd.querySelector("[data-send]").onclick=function(){ var t=cd.querySelector("textarea").value.trim(),s=cd.querySelector("select").value; this.disabled=true; rpc("lb_case_owner_update",{p_key:okey(),p_case:no,p_status:s||null,p_reply:t||null,p_note:null}).then(function(r){ if(r&&r.ok) admLoad(); else alertBox(cd,"沒有成功，請再試一次。"); }); };
+    cd.querySelectorAll("img[data-big]").forEach(function(im){ im.onclick=function(){ window.open().document.write('<img style="max-width:100%" src="'+im.src+'">'); }; });
+  });
+}
+function alertBox(cd,m){ var e=cd.querySelector(".lbErr"); if(e) e.textContent=m; }
+function card(x){
+  var ctx=x.page_ctx||{},sh=x.shots||[];
+  var rows=[["建立時間",tpe(x.created_at)],["層級",x.tier===2?"第 2 層（需要 Owner）":"第 1 層（客服 AI）"],x.tier_reason?["升級原因",x.tier_reason]:null,["狀態",STZ[x.status]||x.status],x.category?["類別",x.category]:null,["問題描述",x.description],["發生在哪一頁",x.page||"（沒填）"],["希望怎麼處理",x.wish||"（沒填）"],["電話",x.phone?'<a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a>':"（沒留）",1],["Email",x.email?'<a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>':"（沒留）",1],["方便聯絡時間",x.contact_time||"（沒填）"],x.site_id?["網址名稱",x.site_id]:null,["系統記錄畫面",(ctx.heading||"")+"　"+(ctx.url||"")+"　"+(ctx.vw?ctx.vw+"×"+ctx.vh:"")+"　"+(ctx.lang||"")],x.staff_note?["內部備註",x.staff_note]:null].filter(Boolean);
+  return '<div class="lbCard'+(x.tier===2?' t2':'')+'" data-no="'+esc(x.case_no)+'"><h3>'+esc(x.case_no)+(x.tier===2?'<span class="lbT2">需要我</span>':'')+'<span class="lbChip">'+esc(STZ[x.status]||x.status)+'</span></h3>'+
+   '<dl class="lbKV">'+rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+(r[2]?r[1]:esc(r[1]))+'</dd>';}).join("")+'</dl>'+
+   (sh.length?'<div class="lbShots">'+sh.map(function(s){return '<img data-big alt="'+esc(s.kind==="after"?"改後":"改前")+'" title="'+esc(s.kind==="after"?"改後畫面":"改前畫面（客人附的）")+'" src="'+esc(s.data||s.url||"")+'">';}).join("")+'</div>':"")+
+   '<details style="margin-top:8px"><summary style="cursor:pointer;color:#d8bf86">完整對話（'+(x.conversation||[]).length+' 則）</summary>'+(x.conversation||[]).map(function(m){ return bubble(m).replace('<span class="lbWho">','<span class="lbWho">'+esc(tpe(m.at))+'　'); }).join("")+'</details>'+
+   '<div class="lbAct"><textarea placeholder="回覆客人（客人打開反映單會看到，署名「萌盛光綻負責人」）"></textarea><button class="lbGhost" data-send type="button">送出</button></div>'+
+   '<div class="lbAct2"><span class="lbNote" style="margin:0">狀態改成</span><select><option value="">不改</option><option value="to_fix">待修</option><option value="fixed">已修好</option><option value="resolved">已結案</option><option value="escalated">需要我</option></select><span class="lbErr" style="margin:0"></span></div></div>';
+}
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot,{once:true}); else boot();
+})();
+</script>

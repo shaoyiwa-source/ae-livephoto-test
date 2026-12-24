@@ -1,0 +1,89 @@
+<style id="lbLux">/* 479：全站視窗精品化（外觀） */
+.modal:not(.lb){background:rgba(8,7,6,.66);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1)}
+.modal.show:not(.lb)>.box{animation:luxIn .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes luxIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.modal:not(.lb)>.box{position:relative;background:linear-gradient(180deg,#17140f 0%,#0f0d0b 100%);border:1px solid rgba(205,178,122,.3);border-radius:18px;padding:38px 30px 28px;gap:16px;max-width:440px;max-height:92svh;overflow:auto;box-shadow:0 30px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.03)}
+.modal:not(.lb)>.box::before{content:"";position:absolute;inset:7px;border:1px solid rgba(205,178,122,.12);border-radius:13px;pointer-events:none}
+.modal:not(.lb)>.box h2{font-family:"Cormorant Garamond","Noto Serif TC",serif;font-weight:500;font-size:23px;letter-spacing:.1em;text-align:center;line-height:1.4;padding-bottom:16px;position:relative;color:#f1e9d8}
+.modal:not(.lb)>.box h2::after{content:"";position:absolute;left:50%;bottom:0;width:44px;height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#cdb27a,transparent)}
+.modal:not(.lb)>.box .note{text-align:center;line-height:1.85;color:#b3aa98;letter-spacing:.03em}
+.modal:not(.lb)>.box .note ul{text-align:left;display:inline-block;margin:10px auto 0;padding-left:1.1em}
+.modal:not(.lb)>.box .paySteps{color:#b3aa98;letter-spacing:.03em}
+.modal:not(.lb)>.box input:not([type=checkbox]):not([type=radio]):not([type=file]),.modal:not(.lb)>.box select,.modal:not(.lb)>.box textarea{background:transparent;border:0;border-bottom:1px solid rgba(205,178,122,.35);border-radius:0;padding:12px 2px;color:#efe9dd;font-size:16px;outline:none;transition:border-color .25s}
+.modal:not(.lb)>.box input:focus,.modal:not(.lb)>.box textarea:focus,.modal:not(.lb)>.box select:focus{border-bottom-color:#e6cb8f}
+.modal:not(.lb)>.box button.solid,.modal:not(.lb)>.box .solid{border:0;border-radius:999px;min-height:50px;background:linear-gradient(135deg,#e9d09a,#b89452);color:#14100a;font-weight:600;letter-spacing:.14em;box-shadow:0 10px 28px rgba(205,178,122,.22);transition:transform .2s,box-shadow .2s}
+.modal:not(.lb)>.box button.solid:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(205,178,122,.3)}
+.modal:not(.lb)>.box .ghost{border-radius:999px;border:1px solid rgba(205,178,122,.32);background:transparent;color:#cfc6b4;letter-spacing:.1em;min-height:44px}
+.modal:not(.lb)>.box .solidDel{border-radius:999px;background:linear-gradient(135deg,#c76a55,#93412f);color:#fff;letter-spacing:.12em;border:0}
+.modal:not(.lb)>.delBox{max-width:360px}
+.modal:not(.lb)>.box .err{text-align:center;color:#e7a796;letter-spacing:.02em}
+.lb .lbtop{font-family:"Cormorant Garamond","Noto Serif TC",serif;letter-spacing:.18em}
+.lb .ghost{border-color:rgba(205,178,122,.3);color:#d6cdb9;border-radius:999px}
+#arvNote{letter-spacing:.06em;color:#b3aa98}
+@media (max-width:560px){
+ .modal:not(.lb){place-items:end center;padding:0}
+ .modal:not(.lb)>.box{max-width:none;border-radius:22px 22px 0 0;padding:36px 22px calc(26px + env(safe-area-inset-bottom));border-bottom:0}
+ .modal:not(.lb)>.box::before{border-radius:16px 16px 0 0;bottom:0;border-bottom:0}
+ .modal.show:not(.lb)>.box{animation:luxUp .42s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes luxUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+}
+@media (prefers-reduced-motion:reduce){.modal.show:not(.lb)>.box{animation:none}}
+</style>
+<script>/* 479：全站視窗精品語氣（只在中文介面換字，英文不動） */
+(function(){
+var M=[
+["還沒查到這個 Email 的付款。剛付完請等 1 分鐘再按一次；Email 要跟付款時用的一樣。","尚未查到此 Email 的付款。請稍候一分鐘再試，並確認與付款時的 Email 相同。"],
+["還沒查到這個 Email 的付款。剛付完請等 1 分鐘再按一次。","尚未查到此 Email 的付款，若剛完成付款，請稍候一分鐘再試。"],
+["網站還沒建好，但已付的款不會不見。請等 1 分鐘再按一次；還是不行，加 LINE 留言附上付款 Email，我們 24 小時內幫你開好。","網站尚在建立中，款項已妥善保留。請稍候一分鐘再試；如仍未完成，請透過 LINE 留下付款 Email，我們將於 24 小時內為您開通。"],
+["這個 Email 已經用過免費試用。請用上面的連結加 LINE 確認付款，確認收款後再按一次；或用管理碼登入原本的網站。","此 Email 已使用過免費試用。請透過 LINE 確認付款，或以管理碼登入原有網站。"],
+["換了手機或清除過瀏覽器，用網址名稱和管理碼找回你的網站。","以網址名稱與管理碼，即可找回您的網站。"],
+["2 週內沒付款，網站會先暫停，作品都還在","兩週後未付款，網站將暫停，作品完整保留"],
+["先免費用 2 週，不用付款、不用信用卡。","前兩週免費，無需付款或信用卡。"],
+["② 回來填付款用的 Email，取一個網址名稱","② 留下付款時的 Email，並選定網址名稱"],
+["② 回來填付款用的 Email，按確認續約","② 留下付款時的 Email，即可確認續約"],
+["② 加 LINE 確認方案，我們會提供匯款資訊","② 透過 LINE 確認方案，我們將提供匯款資訊"],
+["③ 付好後回到這裡，按下面的按鈕發布","③ 完成付款後，回到此處發布"],
+["取一個網址名稱，填你的 Email","選定網址名稱，留下您的 Email"],
+["固定網址、每站 5GB、內容隨時可以改。","專屬網址・5GB 空間・內容隨時更新。"],
+["網址名稱用英文小寫、數字或 -，3 到 30 個字。","網址名稱請使用英文小寫、數字或 -，3 至 30 字。"],
+["這個網址名稱已經有人用了，換一個試試。","此網址名稱已被使用，請另選一個。"],
+["Email 格式好像不對，再檢查一下。","Email 格式有誤，請再確認。"],
+["續約沒有成功，請稍後再試。","續約未完成，請稍後再試。"],
+["網址固定、內容隨時可以改。","專屬網址，內容隨時更新。"],
+["已經有網站了？用管理碼登入","已有網站？以管理碼登入"],
+["Google Drive 裡的檔案不會被刪。","Google Drive 中的原檔將完整保留。"],
+["建立我的作品網站（固定網址）","建立作品網站"],
+["拖曳畫可以移動位置。","拖曳作品即可調整位置。"],
+["我付好了，發布網站","已完成付款，發布網站"],
+["加 LINE 確認付款","透過 LINE 確認付款"],
+["付款用的 Email","付款時使用的 Email"],
+["建立你的作品網站","建立您的作品網站"],
+["登入我的作品網站","登入您的作品網站"],
+["續約我的作品網站","續約您的作品網站"],
+["發布你的作品網站","發布您的作品網站"],
+["更新我的作品網站","更新您的作品網站"],
+["刪除這張？","確定刪除此作品？"],
+["先不用","稍後再說"]
+];
+var RE=new RegExp(M.map(function(p){return p[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}).join("|"),"g");
+var D={};M.forEach(function(p){D[p[0]]=p[1];});
+function zh(){try{var l=(window.aeI18n&&aeI18n.lang&&aeI18n.lang())||document.documentElement.lang||"";return /^zh/i.test(l);}catch(e){return false;}}
+function fix(t){return t.replace(RE,function(m){return D[m];});}
+function walk(root){
+ if(!root||!zh()) return;
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;
+ while((n=w.nextNode())){var v=n.nodeValue;if(v&&RE.test(v)){RE.lastIndex=0;var nv=fix(v);if(nv!==v)n.nodeValue=nv;}RE.lastIndex=0;}
+ root.querySelectorAll&&root.querySelectorAll("[placeholder]").forEach(function(e){var p=e.getAttribute("placeholder");if(p){var q=fix(p);if(q!==p)e.setAttribute("placeholder",q);}});
+}
+function boot(){
+ ["modal","delAsk","arvNote"].forEach(function(id){
+  var el=document.getElementById(id); if(!el) return;
+  var root=id==="arvNote"?el.parentNode:el, busy=false;
+  walk(root);
+  new MutationObserver(function(){if(busy)return;busy=true;try{walk(root);}finally{busy=false;}}).observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","class"]});
+ });
+}
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot,{once:true}); else boot();
+})();
+</script>
+</body>

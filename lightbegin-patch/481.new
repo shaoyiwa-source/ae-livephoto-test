@@ -1,12 +1,14 @@
 <script id="lb481">/* 481：黑曜石等 th-lumen 版型往上滑時更順（Owner 12/25：往上拉的時候有點卡）。
  ① 導覽列捲動後不再用毛玻璃（backdrop-filter 在舊 iPhone 捲動時要每幀重算），改深色半透明底；
  ③ 捲動中、或開場畫已滑出畫面時，暫停背景畫慢慢放大和呼吸光的動畫；
- ④ 區塊浮現動畫不再帶模糊（filter blur 在捲動中最吃效能）。只作用在 th-lumen 版型。 */
+ ④ 區塊浮現動畫不再帶模糊（filter blur 在捲動中最吃效能）；
+ ⑤ 手機（觸控）上：關掉跟著手指走的混色光暈（滑動時整頁都要重新混色）、背景大光斑不再模糊漂移、背景跟著畫換色改成直接換（原本 1.6 秒漸變會在滑動中一直重畫整頁）。只作用在 th-lumen 版型。 */
 (function(){ var st=document.createElement("style"); st.id="lb481Css"; st.textContent=
 '.site.th-lumen .sNav.scrolled{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#07060a!important}'+
 '.site.th-lumen .lmBg img{will-change:transform;backface-visibility:hidden}'+
 '.site.th-lumen.lb481Scroll .lmBg img,.site.th-lumen.lb481Scroll .lmBg i,.site.th-lumen.lb481Off .lmBg img,.site.th-lumen.lb481Off .lmBg i{animation-play-state:paused!important}'+
-'@keyframes lmRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}';
+'@keyframes lmRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}'+
+'@media (pointer:coarse){.site.th-lumen .lmGlow{display:none!important}.site.th-lumen::before{animation:none!important;filter:none!important}.site.th-lumen{transition:none!important}}';
 document.head.appendChild(st);
 var t=null, io=null, hero=null;
 function root(){ return document.querySelector('#siteRoot.th-lumen')||document.querySelector('.site.th-lumen'); }

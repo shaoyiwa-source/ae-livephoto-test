@@ -1,0 +1,16 @@
+<script id="lb481">/* 481：黑曜石等 th-lumen 版型往上滑時更順（Owner 12/25：往上拉的時候有點卡）。
+ ① 導覽列捲動後不再用毛玻璃（backdrop-filter 在舊 iPhone 捲動時要每幀重算），改深色半透明底；
+ ③ 捲動中、或開場畫已滑出畫面時，暫停背景畫慢慢放大和呼吸光的動畫；
+ ④ 區塊浮現動畫不再帶模糊（filter blur 在捲動中最吃效能）。只作用在 th-lumen 版型。 */
+(function(){ var st=document.createElement("style"); st.id="lb481Css"; st.textContent=
+'.site.th-lumen .sNav.scrolled{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#07060a!important}'+
+'.site.th-lumen .lmBg img{will-change:transform;backface-visibility:hidden}'+
+'.site.th-lumen.lb481Scroll .lmBg img,.site.th-lumen.lb481Scroll .lmBg i,.site.th-lumen.lb481Off .lmBg img,.site.th-lumen.lb481Off .lmBg i{animation-play-state:paused!important}'+
+'@keyframes lmRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}';
+document.head.appendChild(st);
+var t=null, io=null, hero=null;
+function root(){ return document.querySelector('#siteRoot.th-lumen')||document.querySelector('.site.th-lumen'); }
+addEventListener('scroll',function(){ var r=root(); if(!r) return; if(!r.classList.contains('lb481Scroll')) r.classList.add('lb481Scroll'); clearTimeout(t); t=setTimeout(function(){ r.classList.remove('lb481Scroll'); },220); },{passive:true});
+function watch(){ var r=root(); if(!r) return; var h=r.querySelector('.sHero'); if(!h||h===hero||!('IntersectionObserver' in window)) return; hero=h; if(io) io.disconnect(); io=new IntersectionObserver(function(es){ es.forEach(function(e){ r.classList.toggle('lb481Off',!e.isIntersecting); }); }); io.observe(h); }
+setInterval(watch,1000); })();</script>
+</body>
